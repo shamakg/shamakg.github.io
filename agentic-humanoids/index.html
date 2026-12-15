@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=b8ef1a76">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=5f5a036f">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=b8ef1a76"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=5f5a036f"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -245,11 +245,12 @@
 <p>The robot stops 6 cm before the button on purpose. The head camera finds the fingertip and the button in the same image, and we shift the rest of the motion by 60% of the difference, up to three times.</p>
 <p>Why not 100%? The arm does not respond evenly. In one test we asked for 1.6 cm and it moved 9 cm.</p>
 <dl class="fns"><div><dt>fingertip()</dt><dd>ours: finds the fingertip in the depth image</dd></div><div><dt>camera_error()</dt><dd>ours: fingertip minus button, measured in the same image</dd></div><div><dt>plan_correction()</dt><dd>ours: turns that error into joint angle changes using the Jacobian</dd></div></dl>
-</div><div class="fg">
-<div class="vid"><video data-auto preload="none" src="assets/video/servo.mp4" poster="assets/video/servo.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed</span></div>
+</div><div class="fg one">
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_servo.mp4" poster="assets/video/math_servo.jpg" muted loop playsinline aria-label="A camera mounting error shifts both measurements equally and cancels. The error then shrinks with every check."></video><figcaption>Both points come from the same camera, so an error b in how it is mounted cancels out.</figcaption></figure>
 
 </div></section>
+<p id="takes">We tuned this in the lab first, by having the robot point at an AprilTag on a box. These are three takes from the same evening, in the order we filmed them.</p>
+<div class="takes"><figure><div class="vid"><video data-auto preload="none" src="assets/video/box1.mp4" poster="assets/video/box1.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 1"></video><span class="corner">real robot, 1× speed</span></div><figcaption>Take 1</figcaption></figure><figure><div class="vid"><video data-auto preload="none" src="assets/video/box2.mp4" poster="assets/video/box2.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 2"></video><span class="corner">real robot, 1× speed</span></div><figcaption>Take 2</figcaption></figure><figure><div class="vid"><video data-auto preload="none" src="assets/video/box3.mp4" poster="assets/video/box3.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 3"></video><span class="corner">real robot, 1× speed</span></div><figcaption>Take 3</figcaption></figure></div>
 
 <div class="cols pair"><div>
 <h4 data-miss="27" data-what="with our servo">Re-grounding</h4>
@@ -274,9 +275,6 @@
 </tbody></table></div>
 <figcaption>Click a step to jump to it.</figcaption></figure>
 </div>
-<h4>3. Touching a box</h4>
-<p>We also ran it in the lab on a cardboard box. Here the target comes from AprilTags instead of our button detector, and the robot points at a tag on the box. These are three takes from start to finish. The strap above the robot is there in case it falls.</p>
-<div class="takes"><div class="vid"><video data-auto preload="none" src="assets/video/box1.mp4" poster="assets/video/box1.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 1"></video><span class="corner">real robot, 1× speed</span></div><div class="vid"><video data-auto preload="none" src="assets/video/box2.mp4" poster="assets/video/box2.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 2"></video><span class="corner">real robot, 1× speed</span></div><div class="vid"><video data-auto preload="none" src="assets/video/box3.mp4" poster="assets/video/box3.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 3"></video><span class="corner">real robot, 1× speed</span></div></div>
 <h3 id="suite">Success rate by task</h3>
 <p>The elevator was our main task, but we ran the robot on others too. These are all in simulation, where we can repeat each test more often than the real motors allow.</p>
 <div class="suite"><div><h4>Press and touch</h4><div class="r"><span>Press the button, standing</span><span class="b" aria-hidden="true"><i style="width:86%"></i></span><b>60 / 70</b></div><div class="r"><span>Walk up and press the button</span><span class="b" aria-hidden="true"><i style="width:69%"></i></span><b>48 / 70</b></div><div class="r"><span>“Press the elevator button,” typed, from 1.5 m or more away&nbsp;<sup>1</sup></span><span class="b" aria-hidden="true"><i style="width:90%"></i></span><b>9 / 10</b></div><div class="r"><span>Touch a box, standing</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk, then touch a box</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>4 / 6</b></div></div><div><h4>Pick and place</h4><div class="r"><span>Pick a cube off a table with closing fingers</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>9 / 9</b></div><div class="r"><span>Pick the cube and drop it in a basket</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>6 / 9</b></div><div class="r"><span>Walk to a side table and pick&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:44%"></i></span><b>4 / 9</b></div><div class="r"><span>Crouch and pick a ball off a low stand&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:17%"></i></span><b>1 / 6</b></div><div class="r"><span>Sort three cubes into three bins (cubes sorted)</span><span class="b" aria-hidden="true"><i style="width:11%"></i></span><b>1 / 9</b></div></div><div><h4>Whole-body motions, no fall&nbsp;<sup>3</sup></h4><div class="r"><span>Dance</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>12 / 12</b></div><div class="r"><span>Kick</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Lunge</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Hop on one leg</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk and turn</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Squat</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>3 / 3</b></div></div></div>
@@ -355,7 +353,7 @@
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>
 <div><dt>CAD</dt><dd>none, we did not design any hardware</dd></div>
 <div><dt>Data sheets</dt><dd><a href="https://www.unitree.com/g1">Unitree G1</a>, <a href="https://www.realsenseai.com/products/depth-camera-d435i/">RealSense D435i</a>, <a href="https://en.inspire-robots.com/product/rh56bfx/">Inspire RH56</a></dd></div>
-<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
+<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/box3.mp4">visual servoing</a></dd></div>
 <div><dt>Models we used</dt><dd><a href="https://github.com/genrobo/DreamControl">DreamControl</a>, <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC</a></dd></div>
 </dl>
 </div><div>

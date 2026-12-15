@@ -315,5 +315,7 @@ nav { top: 40px; font-size: 14px; line-height: 1.5; } @media (max-height: 860px)
 @media (max-width: 760px) { #bars .lab { font-size: 27px; } }
 #problem > p { max-width: 900px; }
 .frozen .lib { display: none; } .frozen .strip { margin-top: 16px; } #sysafter { margin-top: 22px; } #sysafter[hidden] { display: none; }
-.takes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; } .takes video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
-@media (max-width: 760px) { .takes { gap: 6px; } .takes .corner { font-size: 11px; } }
+
+.fg.one { display: block !important; } .fg.one .manim, .fg.one .manim video { width: 100%; max-width: none; margin: 0; }
+.takes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 14px; } .takes figure { margin: 0; } .takes video { display: block; width: 100%; height: auto; aspect-ratio: 640 / 512; object-fit: cover; } .takes figcaption { margin-top: 6px; font-size: 16px; color: var(--ink); }
+@media (max-width: 760px) { .takes { grid-template-columns: minmax(0, 1fr); } }

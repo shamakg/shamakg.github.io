@@ -159,7 +159,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 
 // section index: the last heading above the upper third of the window
 {
-  const as = $$('nav a'), H = $$('#top, h2[id]');
+  const as = $$('nav a'), H = $$('#top, h2[id], #suite, #proposal');
   const upd = () => { const h = H.filter(e => e.getBoundingClientRect().top < innerHeight * 0.35).pop(); as.forEach(a => a.classList.toggle('on', !!h && a.hash === '#' + h.id)); };
   addEventListener('scroll', upd, { passive: true }); upd();
 }

@@ -197,3 +197,13 @@ table { margin: 20px 0 14px; } th, td { padding-top: 10px; padding-bottom: 10px;
 .fns div { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 4px 20px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .fns dt { font: 15px/1.5 Menlo, Consolas, "DejaVu Sans Mono", monospace; } .fns dd { margin: 0; font-size: 17px; line-height: 1.4; color: var(--soft); }
 @media (max-width: 760px) { .fns div { grid-template-columns: minmax(0, 1fr); } .fns dt { font-size: 14px; } .fns dd { font-size: 16px; } }
+
+/* ---- task suite and proposal ---- */
+.suite { max-width: 800px; margin: 24px 0 18px; } .suite h4 { margin: 26px 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); font-size: 18px; font-weight: 600; }
+.suite .r { display: grid; grid-template-columns: minmax(0, 1fr) 190px 76px; gap: 20px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.suite .b { height: 12px; background: #e6e8ea; } .suite .b i { display: block; height: 100%; background: var(--blue); } .suite .r > b { font-weight: 600; font-size: 20px; text-align: right; white-space: nowrap; }
+sup { font-size: .7em; line-height: 0; }
+.prop { table-layout: fixed; } .prop th:nth-child(1) { width: 34%; } .prop th:nth-child(3) { width: 84px; } .prop td:first-child { font-weight: 600; } .prop td:nth-child(2) { color: var(--soft); } .prop td:nth-child(3) { font-weight: 600; text-align: right; padding-right: 0; white-space: nowrap; }
+.prop td { vertical-align: top; } .prop .ok { color: var(--green); } .prop .mid { color: var(--ink); } .prop .no { color: var(--red); } .prop code { font: .86em Menlo, Consolas, monospace; }
+@media (max-width: 760px) { .suite .r { grid-template-columns: minmax(0, 1fr) 70px 62px; gap: 12px; } .suite .r > b { font-size: 18px; }
+  .prop thead { display: none; } .prop tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); } .prop tbody td { display: block; border: 0; padding: 0 0 3px; } .prop td:nth-child(3) { text-align: left; } }

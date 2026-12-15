@@ -1,5 +1,5 @@
 // Teaser and perception figure: one real head-camera frame (capture el21), its detections, and the press planned from it.
-import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js';
+import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js?v=2da28a1b';
 
 let data;
 const load = () => data ??= Promise.all([
@@ -62,7 +62,7 @@ export async function hero(el, video) {
   v.r.domElement.addEventListener('pointerdown', () => { v.ctl.autoRotate = false; });
 }
 
-export async function perception(root) {
+export async function perception(root, still) {
   const [model, S, buf, M] = await load();
   const $ = s => root.querySelector(s), svg = $('svg'), B = S.button;
   const ns = 'http://www.w3.org/2000/svg';
@@ -114,16 +114,21 @@ export async function perception(root) {
   const col = $('.stepcol');
   const blocks = steps.map((s, i) => {
     const d = document.createElement('div'); d.className = 'step'; d.dataset.i = i;
-    d.innerHTML = `<h3>${s.name}</h3><p>${s.cap}</p><div class="eq"></div>`; col.append(d);
+    d.innerHTML = `<button><span>${i + 1}</span>${s.name}</button><div class="body"><div><p>${s.cap}</p><div class="eq"></div></div></div>`; col.append(d);
     katex.render(s.tex, d.querySelector('.eq'), { displayMode: true, throwOnError: false });
     return d;
   });
   let cur = -1;
-  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && +e.target.dataset.i !== cur && go(+e.target.dataset.i)), { rootMargin: '-49% 0px -49% 0px' });
-  blocks.forEach(d => io.observe(d));
+  // steps advance by themselves while on screen, until the reader picks one
+  let auto = !still, seen = false, left = 0;
+  const DUR = [6, 6.5, 9, 13, 10];
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }, { threshold: 0.35 }).observe(root);
+  blocks.forEach((d, i) => { d.querySelector('button').onclick = () => { auto = false; col.classList.remove('auto'); go(i); }; });
+  root.addEventListener('pointerdown', () => { auto = false; col.classList.remove('auto'); });
+  if (auto) { col.classList.add('auto'); setInterval(() => { if (auto && seen && !document.hidden && (left -= 0.25) < 0) go((cur + 1) % steps.length); }, 250); }
   function go(i) {
-    cur = i; reset();
-    blocks.forEach((b, k) => b.classList.toggle('on', k === i));
+    cur = i; left = DUR[i]; reset();
+    blocks.forEach((b, k) => { b.classList.toggle('on', k === i); b.style.setProperty('--d', DUR[k] + 's'); b.querySelector('button').setAttribute('aria-expanded', k === i); });
     $('.mask').style.opacity = i === 1 ? 0.75 : 0;
     $('.note').innerHTML = ''; plane.visible = tri.visible = i === 3; plane.visible &&= true;
     geo.visible = i === 4; labs.forEach(l => l.show = i === 4);

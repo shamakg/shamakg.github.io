@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js';
-import { replay } from './arm.js';
-import { exponentials, wall, sag } from './course.js';
-import { system } from './system.js';
+import { hero, perception } from './elevator.js?v=2da28a1b';
+import { replay } from './arm.js?v=2da28a1b';
+import { exponentials, wall, sag } from './course.js?v=2da28a1b';
+import { system } from './system.js?v=2da28a1b';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,9 +127,9 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 // simulation carousel
 {
   const r = $('#sims'), c = $('.car', r), V = [['sim_walkup_press', 'walk up and press'], ['sim_standing_press', 'standing press'], ['sim_chair_push', 'push a chair'], ['sim_touch_stand', 'touch a box, standing (2× speed)', 1], ['sim_touch_walk', 'walk, then touch a box (2× speed)', 1]];
-  c.innerHTML = V.map(([f, , d]) => `<div class="${d ? 'dark' : ''}"><video src="assets/video/${f}.mp4" poster="assets/video/${f}.jpg" muted loop playsinline></video></div>`).join(''); $$('video', c).forEach(watch);
-  let k = 0; const show = () => { $('.what', r).textContent = 'Simulation: ' + V[k][1]; $('.pos', r).textContent = `${k + 1} / ${V.length}`; }, go = d => c.scrollTo({ left: ((k + d + V.length) % V.length) * c.clientWidth, behavior: still ? 'auto' : 'smooth' });
-  c.addEventListener('scroll', () => { const n = Math.round(c.scrollLeft / c.clientWidth); if (n !== k) { k = n; show(); } }, { passive: true }); $('.prev', r).onclick = () => go(-1); $('.next', r).onclick = () => go(1); show();
+  c.innerHTML = V.map(([f, n, d]) => `<div class="${d ? 'dark' : ''}"><video src="assets/video/${f}.mp4" poster="assets/video/${f}.jpg" muted loop playsinline></video><span>${n}</span></div>`).join(''); $$('video', c).forEach(watch);
+  const go = d => c.scrollBy({ left: d * c.children[0].offsetWidth, behavior: still ? 'auto' : 'smooth' });
+  $('.prev', r).onclick = () => go(-1); $('.next', r).onclick = () => go(1);
 }
 
 // the full demo: one video, with the steps beside it

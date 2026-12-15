@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=5f5a036f';
-import { replay } from './arm.js?v=5f5a036f';
-import { exponentials, wall, sag } from './course.js?v=5f5a036f';
-import { system } from './system.js?v=5f5a036f';
+import { hero, perception } from './elevator.js?v=ce2b5323';
+import { replay } from './arm.js?v=ce2b5323';
+import { exponentials, wall, sag } from './course.js?v=ce2b5323';
+import { system } from './system.js?v=ce2b5323';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -168,4 +168,16 @@ $$('#tally svg').forEach(s => {
   const n = +s.dataset.n; s.setAttribute('viewBox', '0 0 448 160');
   s.innerHTML = Array.from({ length: 70 }, (_, i) => `<circle cx="${16 + (i % 14) * 32}" cy="${16 + Math.floor(i / 14) * 32}" r="11"/>`).join('');
   when(s, () => [...s.children].slice(0, n).forEach((c, i) => setTimeout(() => c.classList.add('ok'), still ? 0 : 300 + i * 28)), '-80px');
+});
+
+/* running captions on the three box takes (seconds in each clip) */
+const SAY = [
+  [[0, 'Reaches for the tag'], [3, 'Stops below the tag'], [7.4, 'Pushes in without a correction'], [8.8, 'Backs away']],
+  [[0, 'Reaches for the tag'], [2, 'Stops below the tag'], [7.2, 'Pushes in without a correction'], [8.8, 'Backs away']],
+  [[0, 'Reaches for the tag'], [3, 'Stops below the tag, and the camera checks'], [5.2, 'Corrects: the hand moves up'], [6.6, 'Level with the tag'], [8.3, 'Last push goes a bit too high'], [9.5, 'Backs away']],
+];
+$$('.takes figure').forEach((f, i) => {
+  const v = $('video', f), s = $('.say', f);
+  const up = () => { const w = SAY[i].filter(x => x[0] <= v.currentTime).pop()[1]; if (s.textContent !== w) s.textContent = w; };
+  v.addEventListener('timeupdate', up); up();
 });

@@ -1,5 +1,5 @@
 // Teaser and perception figure: one real head-camera frame (capture el21), its detections, and the press planned from it.
-import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js?v=b91f623d';
+import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js?v=6c6bf654';
 
 let data;
 const load = () => data ??= Promise.all([

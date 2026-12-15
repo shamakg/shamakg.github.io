@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=b91f623d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=6c6bf654">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=b91f623d"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=6c6bf654"></script>
 </head>
 <body>
 <nav aria-label="Sections">
-<a class="g" href="#intro">1 Introduction</a><a href="#ambition">Ambition</a>
+<a class="g" href="#intro">1 Introduction</a><a href="#agentic">Why an agent</a><a href="#button">Why a button</a><a href="#ambition">Ambition</a>
 <a class="g" href="#des">2 Design</a><a href="#criteria">Criteria</a><a href="#system">System</a><a href="#design">Trade-offs</a><a href="#real">Real-world use</a>
 <a class="g" href="#impl">3 Implementation</a><a href="#hw">Hardware</a><a href="#steps">Step by step</a><a href="#launch">Scripts</a><a href="#see">Perception</a><a href="#agent">Agent</a><a href="#plan">Planning</a><a href="#control">Control</a>
 <a class="g" href="#results">4 Results</a><a href="#robot">Real robot</a><a href="#suite">Task suite</a>
@@ -34,7 +34,17 @@
 <main>
 <h2 id="intro"><span class="no">1</span>Introduction</h2>
 <h3 class="vh" id="goal">The End Goal</h3>
-<p class="lead">We wanted to ask a humanoid robot to press an elevator button, and have it actually do it. You type “press the elevator button.” The robot finds the button with its head camera, plans a reach, checks its fingertip against the button, and presses. Nobody drives it during the press, and it was never trained on this elevator.</p>
+<p class="lead">Can an AI agent run a humanoid robot without training anything new? We wanted to ask a humanoid robot to press an elevator button, and have it actually do it. You type “press the elevator button.” The robot finds the button with its head camera, plans a reach, checks its fingertip against the button, and presses. Nobody drives it during the press, and it was never trained on this elevator.</p>
+<h3 id="agentic">Why an Agent?</h3>
+<div class="cols c3">
+<div><h4>The Idea</h4><p>This is the whole point of our project. Today, if you want a humanoid to do something new, you usually train a new policy for it, and then do that again for the next task. But pretrained models can already understand a sentence, generate human motion and keep a robot balanced. So what if we train nothing, and let an agent put them together?</p></div>
+<div><h4>How It Works</h4><p>Our agent, Claude, reads the sentence and picks the skill. DreamControl turns that into a human-like motion, and SONIC makes the robot follow it. To add a new task, we give the agent one more skill it can call. Nothing gets retrained.</p></div>
+<div><h4>Why It Is New</h4><p>Very few people have done this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both trained their own controllers. We did not find one that only uses pretrained models.</p></div>
+</div>
+<p class="big">Just connecting these models does not work.</p>
+<p>When we only chained them together, walking up and pressing a button worked 0 out of 70 times in simulation. With the perception, inverse kinematics and camera feedback we wrote, it works 48 out of 70 times. That part is classical robotics, and it is most of this page.</p>
+<h3 id="button">Why a Button?</h3>
+<p>An agent is only useful if the hand ends up where the agent asked. A button is a good test, because you either press it or you miss.</p>
 <div class="cols c3" id="problem" data-miss="105" data-what="other trackers">
 <div><h4>Why It Is Interesting</h4><p>An elevator button is 3 cm wide. Today’s pretrained models can already make a humanoid move naturally and stay standing, but two recent ones miss their hand targets by 8 to 13 cm <a class="cite" href="#r1">[1]</a>. So the robot looks great, and then it presses the wall.</p></div>
 <div><h4>What We Had to Solve</h4><p>How do we go from 10 cm to a button? Almost all of the answer is classical robotics: finding the button, moving between frames, inverse kinematics and feedback.</p></div>
@@ -44,8 +54,12 @@
 <figcaption>Drawn to scale. Each circle’s radius is how far the hand is from the target. Columns 2 and 3 are from our motion benchmark, 4 and 5 are medians of 70 simulated presses.</figcaption></figure>
 
 <h3 id="ambition">Why This Is Ambitious</h3>
-<p>Parts of this had been done before, but each time with something that makes the problem easier. We wanted to see how far we could get without it.</p>
+<p class="big">All the robot gets from us for a press is one typed sentence.</p>
+<p>From “press the elevator button,” an agent has to pick the right skill, and then the robot has to find the button, plan a reach, keep 35 kg balanced on two feet and land on a 3 cm target. Nobody drives it, and no part of it was trained for this task.</p>
+<p>Pieces of this had been done before, but each time with something that makes the problem easier. We wanted to see how far we could get without it.</p>
 <table class="why amb"><thead><tr><th>Already done</th><th>What made it possible</th><th>What we tried</th></tr></thead><tbody>
+<tr><td>Put a language model in charge of a full-size humanoid <a class="cite" href="#r8">[8]</a></td><td>a walking policy they trained, and a hand policy for each skill, learned from human demonstrations</td><td>no training, the agent picks from skills we wrote</td></tr>
+<tr><td>Have an agent plan pick and place on this same humanoid <a class="cite" href="#r9">[9]</a></td><td>a whole-body controller they trained for it</td><td>pretrained models as they are, made accurate with geometry</td></tr>
 <tr><td>Press buttons in elevators the robot had never seen, 13 times out of 14 <a class="cite" href="#r6">[6]</a></td><td>an arm on a Segway base</td><td>one elevator, but on two legs</td></tr>
 <tr><td>Press an elevator button with this same humanoid <a class="cite" href="#r2">[2]</a></td><td>a policy trained for that one task</td><td>we train nothing, and fix the reach with IK and a camera</td></tr>
 <tr><td>Bring a humanoid’s hand within 2.5 cm of a target <a class="cite" href="#r1">[1]</a></td><td>a new controller trained to reach precisely</td><td>a controller we did not train, corrected with geometry and a camera</td></tr>
@@ -128,7 +142,7 @@
 <p>We did not use ROS. Our scripts talk to the G1 through Unitree’s own messages, so instead of launch files we have one shell script that runs every step in order.</p>
 <dl class="fns two-up"><div><dt>g1_task.sh go "…"</dt><dd>ours: takes the image, plans, checks, and copies the plan to the robot</dd></div><div><dt>g1_task.sh stream</dt><dd>ours: plays the checked plan on the robot</dd></div><div><dt>run_real.sh</dt><dd>ours: starts the SONIC controller on the robot</dd></div><div><dt>reach_servo.py</dt><dd>ours: runs the camera check in the middle of the press</dd></div><div><dt>sim_gate.sh</dt><dd>ours: plays a plan in MuJoCo with the same controller, to test it without the robot</dd></div><div><dt>g1_real.yaml</dt><dd>ours: every limit and setting in one file</dd></div><div><dt>g1_29dof…_FTP.urdf</dt><dd>Unitree’s robot model with Inspire hands. We took the hand’s size from it</dd></div></dl>
 
-<h3 id="see">Perception</h3>
+<h3 id="see">Sensing and Perception</h3>
 <p>How do we turn one picture into a point the arm can reach? This is a real frame from the elevator, processed by the code that ran on the robot.</p>
 <div class="scrolly wide percep" id="percep">
   <div class="stick">
@@ -312,7 +326,6 @@
 <table class="why hack"><thead><tr><th>Right now</th><th>With more time</th></tr></thead><tbody>
 <tr><td>We tell it how far the elevator is and which door opened</td><td>have it see the open door and measure the distance itself</td></tr>
 <tr><td>The arm sags, and the camera checks only patch it</td><td>retrain SONIC with the weight of these hands</td></tr>
-<tr><td>At the elevator, the reach starts from one of the 501 presses DreamControl’s authors released, because making a new one takes two minutes</td><td>make generation fast enough to run on the spot</td></tr>
 <tr><td>It starts close to the panel</td><td>walk up to it first, which works 48 out of 70 times in simulation</td></tr>
 <tr><td>It looks for a red-brown panel, and we only tested one elevator</td><td>let the agent pick the skills again for each new panel</td></tr>
 </tbody></table>
@@ -347,6 +360,8 @@
 <li id="r5">He et al. <a href="https://arxiv.org/abs/2502.01143">ASAP: Aligning Simulation and Real-World Physics for Learning Agile Humanoid Whole-Body Skills</a>, 2025.</li>
 <li id="r6">Klingbeil, Carpenter, Russakovsky, Ng. <a href="https://cs.stanford.edu/groups/manips/publications/pdfs/Klingbeil_2010_ICRA.pdf">Autonomous Operation of Novel Elevators for Robot Navigation</a>, ICRA 2010.</li>
 <li id="r7">Buss. <a href="https://www.cs.cmu.edu/~15464-s13/lectures/lecture6/iksurvey.pdf">Introduction to Inverse Kinematics with Jacobian Transpose, Pseudoinverse and Damped Least Squares Methods</a>, 2009.</li>
+<li id="r8">Yuan et al. <a href="https://arxiv.org/abs/2503.12533">Being-0: A Humanoid Robotic Agent with Vision-Language Models and Modular Skills</a>, 2025.</li>
+<li id="r9">Yang et al. <a href="https://arxiv.org/abs/2606.06493">HANDOFF: Humanoid Agentic Task-Space Whole-Body Control via Distilled Complementary Teachers</a>, 2026.</li>
 </ol>
 </div></div>
 </main>

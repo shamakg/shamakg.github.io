@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=2da28a1b';
-import { replay } from './arm.js?v=2da28a1b';
-import { exponentials, wall, sag } from './course.js?v=2da28a1b';
-import { system } from './system.js?v=2da28a1b';
+import { hero, perception } from './elevator.js?v=a2a0a37a';
+import { replay } from './arm.js?v=a2a0a37a';
+import { exponentials, wall, sag } from './course.js?v=a2a0a37a';
+import { system } from './system.js?v=a2a0a37a';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,21 +91,21 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 
 // agent: on the first pass Claude orders our skills, afterwards the same chain runs alone
 {
-  const f = $('#agentfig'), L = ['HSV threshold', 'Convex hull', 'Circle fit', 'RANSAC plane', 'Least squares', 'Deprojection', 'AprilTag', 'Grounding DINO', 'SAM', 'LiDAR'], N = ['red frame', 'panel', 'button', 'wall', 'plane at the button', '3D point'];
+  const f = $('#agentfig'), L = ['HSV threshold', 'Convex hull', 'Circle fit', 'Least squares', 'Deprojection', 'RANSAC', 'AprilTag', 'Grounding DINO', 'SAM', 'LiDAR'], N = ['red frame', 'panel', 'button', 'wall around the button', '3D point'], IM = [1, 2, 3, 5, 6];
   const lib = $('.lib', f), strip = $('.strip', f), foot = $('.foot2', f);
-  lib.innerHTML = L.map((n, i) => `<span class="sk">${n}${i < 6 ? `<sup>${i + 1}</sup>` : ''}</span>`).join(' ');
-  strip.innerHTML = N.map((n, i) => `<div><img src="assets/img/s${i + 1}.jpg" alt="Output of step ${i + 1}: ${n}" loading="lazy"><span>${i + 1} ${n}</span></div>`).join('');
+  lib.innerHTML = L.map((n, i) => `<span class="sk">${n}${i < 5 ? `<sup>${i + 1}</sup>` : ''}</span>`).join(' ');
+  strip.innerHTML = N.map((n, i) => `<div><img src="assets/img/s${IM[i]}.jpg" alt="Output of step ${i + 1}: ${n}" loading="lazy"><span>${i + 1} ${n}</span></div>`).join('');
   const [b1, b2] = $$('button', f), sk = $$('.sk', f), im = $$('.strip > div', f); let tm = [];
   const at = (t, g) => tm.push(setTimeout(g, still ? 0 : t));
   const mode = first => {
     tm.forEach(clearTimeout); tm = []; b1.setAttribute('aria-pressed', first); b2.setAttribute('aria-pressed', !first); f.classList.toggle('frozen', !first);
     if (first) {
       [...sk, ...im].forEach(e => e.classList.remove('on', 'hot')); foot.textContent = 'Claude looks at one camera image and picks from our library.';
-      for (let i = 0; i < 6; i++) { at(700 + i * 520, () => sk[i].classList.add('on')); at(950 + i * 520, () => im[i].classList.add('on')); }
-      at(4300, () => { foot.textContent = 'The chain is saved.'; });
+      for (let i = 0; i < 5; i++) { at(700 + i * 520, () => sk[i].classList.add('on')); at(950 + i * 520, () => im[i].classList.add('on')); }
+      at(3800, () => { foot.textContent = 'The chain is saved.'; });
     } else {
       im.forEach(e => e.classList.add('on')); foot.textContent = 'New image in, 3D point out. No model in the loop.';
-      const lap = () => { for (let i = 0; i < 6; i++) at(i * 130, () => im.forEach((e, j) => e.classList.toggle('hot', i === j))); at(1300, () => im.forEach(e => e.classList.remove('hot'))); at(2000, lap); };
+      const lap = () => { for (let i = 0; i < 5; i++) at(i * 130, () => im.forEach((e, j) => e.classList.toggle('hot', i === j))); at(1300, () => im.forEach(e => e.classList.remove('hot'))); at(2000, lap); };
       if (!still) lap();
     }
   };
@@ -136,8 +136,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 {
   const r = $('#demo'), v = $('video', r), say = $('.say', r), tl = $('.tl', r);
   // [start (s), end, text, who: 1 = the robot alone, 0 = with our help]
-  const S = [['Take 1'], [0, 1.6, 'Reaches for the button', 1], [1.6, 7, 'Pauses, checks its fingertip and presses', 1], [7, 21.5, 'Backs its hand off the wall', 1], [21.5, 30.5, 'Turns and walks the way we told it to', 1], [30.5, 48, 'Keeps walking, with us beside it', 0],
-    ['Take 2'], [48, 52, 'The elevator doors open', 1], [52, 59, 'Turns to the side we gave it while we hold the doors', 0], [59, 64.5, 'Walks over with a hand on its back', 0], [64.5, 70, 'Lines up with the door', 0], [70, 80, 'We help it over the gap in the floor', 0]];
+  const S = [[0, 1.6, 'Reaches for the button', 1], [1.6, 7, 'Pauses, checks its fingertip and presses', 1], [7, 21.5, 'Backs its hand off the wall', 1], [21.5, 30.5, 'Turns and walks the way we told it to', 1], [30.5, 48, 'Keeps walking, with us beside it', 0]];
   tl.innerHTML = S.map(([a, b, t, me], i) => t ? `<button data-i="${i}" class="${me ? 'me' : ''}"><i></i>${t}</button>` : `<h4>${a}</h4>`).join('') + '<p class="foot"><b></b>robot on its own <b class="h"></b>with our help</p>';
   const bs = $$('button', tl); let k = -1;
   // some servers (python -m http.server) cannot send part of a file, so the video cannot seek: load all of it first

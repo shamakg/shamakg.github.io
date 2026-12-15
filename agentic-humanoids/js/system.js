@@ -1,7 +1,7 @@
 // The system as a film: one packet runs through the pipeline, then around the camera loop, then presses.
 const X = [0, 253, 506, 759], W = 200, H = 112, Y = [34, 262];
 const N = {
-  agent: [0, 0, 'Agent', 'picks skills and target', 1], see: [1, 0, 'Perception', 'HSV, Hough, RANSAC, SE(3)', 1], dream: [2, 0, 'DreamControl', 'prompt and point to motion', 0], ik: [3, 0, 'Trajectory IK', 'Jacobian, damped least squares', 1],
+  agent: [0, 0, 'Agent', 'picks skills and target', 1], see: [1, 0, 'Perception', 'HSV, Hough, SVD, SE(3)', 1], dream: [2, 0, 'DreamControl', 'prompt and point to motion', 0], ik: [3, 0, 'Trajectory IK', 'Jacobian, damped least squares', 1],
   sonic: [3, 1, 'SONIC', 'balance and joints, 50 Hz', 0], g1: [2, 1, 'Unitree G1', '29 motors, encoders, camera', 0], servo: [1, 1, 'Visual servo', 'camera feedback, gain 0.6', 1], ground: [0, 1, 'Re-grounding', 'measured pelvis, g⁻¹p', 1],
 };
 const mid = Y[0] + H / 2, low = Y[1] + H / 2;

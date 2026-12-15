@@ -1,5 +1,5 @@
 // The course figures: product of exponentials, where the arm can press, and an arm that sags under PD control.
-import { THREE, G1, View, loadModel, line, ball, COL } from './g1.js?v=2da28a1b';
+import { THREE, G1, View, loadModel, line, ball, COL } from './g1.js?v=a2a0a37a';
 
 const get = f => fetch(`assets/data/${f}.json`).then(r => r.json());
 const ease = s => (s = Math.max(0, Math.min(1, s)), s * s * s * (10 - 15 * s + 6 * s * s));

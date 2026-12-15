@@ -1,5 +1,5 @@
 // Teaser and perception figure: one real head-camera frame (capture el21), its detections, and the press planned from it.
-import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js?v=2da28a1b';
+import { THREE, G1, View, loadModel, line, ball, axes, frameAt, COL } from './g1.js?v=a2a0a37a';
 
 let data;
 const load = () => data ??= Promise.all([
@@ -81,24 +81,24 @@ export async function perception(root, still) {
   geo.add(ray, hit, nrm, axes(T, 0.1), axes(root_T, 0.14));
   const labs = [v.label('camera frame', origin(S), '', -96, -14), v.label('pelvis frame', S.robot.pos, '', -90, 0), v.label('p', B.p_world, 'red', 10, -12), v.label('wall normal', B.p_world.map((x, i) => x + 0.16 * n[i]), 'red', -60, 8)];
 
-  // RANSAC on the real cloud: 3 random points -> plane -> count points within 6 mm
-  const sub = []; for (let i = 0; i < C.n; i += 18) sub.push([C.p[3 * i], C.p[3 * i + 1], C.p[3 * i + 2]]);
+  // least squares on the real cloud: the points whose pixel falls in the ring around the button, added a few at a time
+  const ring = []; { const [a, b] = B.ring_px, K = S.K;
+    for (let i = 0; i < C.n; i++) { const q = [0, 1, 2].map(k => C.p[3 * i + k] - T[k][3]), c = [0, 1, 2].map(k => T[0][k] * q[0] + T[1][k] * q[1] + T[2][k] * q[2]);
+      const s = Math.hypot(K[0][0] * c[0] / c[2] + K[0][2] - B.px[0], K[1][1] * c[1] / c[2] + K[1][2] - B.px[1]); if (c[2] > 0 && s >= a && s <= b) ring.push(new THREE.Vector3(C.p[3 * i], C.p[3 * i + 1], C.p[3 * i + 2])); } }
+  ring.sort(() => Math.random() - 0.5);
+  const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(ring), new THREE.PointsMaterial({ color: COL.green, size: 4, sizeAttenuation: false })); tri.add(dots);
   let R = null;
-  const reset = () => { R = { k: 0, best: 0, cur: 0, wait: 0 }; };
+  const reset = () => { R = { k: 0, wait: 0 }; dots.geometry.setDrawRange(0, 0); };
   const fit = () => {
-    const [a, b, c] = [0, 0, 0].map(() => new THREE.Vector3(...sub[Math.random() * sub.length | 0]));
-    const m = b.clone().sub(a).cross(c.clone().sub(a)); if (m.length() < 1e-5) return;
-    m.normalize(); const d = m.dot(a); let k = 0;
-    for (const p of sub) if (Math.abs(m.x * p[0] + m.y * p[1] + m.z * p[2] - d) < S.wall.threshold_m) k++;
-    R.k++; R.cur = k / sub.length;
-    const show = (m, d) => { const mid = new THREE.Vector3(0.45, 0, 0.75); mid.addScaledVector(m, d - m.dot(mid)); plane.position.copy(mid); plane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), m); };
-    if (R.cur > R.best) { R.best = R.cur; R.m = m; R.d = d; }
-    const win = R.k >= 40; show(win ? R.m : m, win ? R.d : d);
-    plane.material.color.set(win || R.cur === R.best ? COL.green : COL.grey);
-    tri.clear(); if (!win) [a, b, c].forEach(p => { const s = ball(0.012, COL.dark); s.position.copy(p); tri.add(s); });
-    $('.note').innerHTML = win ? `RANSAC done: 40 tries, best plane holds <b>${(100 * R.best).toFixed(0)}%</b> of the points within 6 mm. <button class="again">Run again</button>`
-      : `RANSAC try ${R.k}: this plane holds ${(100 * R.cur).toFixed(0)}% of the points, best so far ${(100 * R.best).toFixed(0)}%`;
-    R.done = win;
+    const N = Math.min(ring.length, Math.round(4 * 2 ** R.k++)), P = ring.slice(0, N), c = P.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(N);
+    let xx = 1e-10, xy = 0, xz = 0, yy = 1e-10, yz = 0, zz = 1e-10;
+    for (const p of P) { const x = p.x - c.x, y = p.y - c.y, z = p.z - c.z; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+    // the normal is the direction the points spread the least: the smallest singular vector, by inverse iteration
+    const A = new THREE.Matrix3().set(xx, xy, xz, xy, yy, yz, xz, yz, zz).invert(), m = new THREE.Vector3(...n);
+    for (let i = 0; i < 12; i++) m.applyMatrix3(A).normalize();
+    const mid = new THREE.Vector3(0.45, 0, 0.75); mid.addScaledVector(m, m.dot(c) - m.dot(mid)); plane.position.copy(mid); plane.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), m);
+    dots.geometry.setDrawRange(0, N); R.done = N === ring.length;
+    $('.note').innerHTML = `Least squares on ${N} of ${ring.length} points${R.done ? '. <button class="again">Run again</button>' : ''}`;
   };
   root.addEventListener('click', e => { if (e.target.matches('.again')) reset(); });
 
@@ -108,7 +108,7 @@ export async function perception(root, still) {
     { name: 'Look', cap: 'We start with one color image and one depth image from the robot\'s head. The camera points 48° down, so the button barely makes it into view.', tex: 'I(u,v)\\in\\{0..255\\}^3,\\quad d(u,v)\\ \\text{in metres}' },
     { name: 'Find the panel', cap: 'The panel has a red-brown frame, so we keep only the pixels with that hue, saturation and value. We draw a hull around them and ignore everything outside it.', tex: '\\begin{aligned}&h\\in[0,10]\\cup[170,180]\\\\&s>120,\\quad v>60\\end{aligned}' },
     { name: 'Find the button', cap: `A button is a circle, so how big should it look? With the pinhole model, something D wide at distance d is fD/d pixels across, and its radius is half of that. We search for circles 1.5 to 7 cm wide and get ${S.circles.length}. We throw out the ones off the panel, cut by the image edge or with a weak rim (grey). The ${alive} left are all on the same button (green).`, tex: 'r_{px}\\in\\Big[\\tfrac{f\\,D_{\\min}}{2\\,d_{\\max}},\\ \\tfrac{f\\,D_{\\max}}{2\\,d_{\\min}}\\Big]' },
-    { name: 'Fit the wall', cap: `The button is shiny metal, so its depth is unreliable. The wall around it is fine, so we fit a plane to that instead. RANSAC guesses a plane from three random points, counts how many others agree, and keeps the best. It is running live here on the whole image. On the robot we already know where the button is, so we take only the ring of points around it and fit those with least squares, with ${B.plane_rms_mm} mm of error.`, tex: '\\min_{\\|n\\|=1,\\,c}\\ \\sum_{i\\in\\text{ring}}\\big(n^{\\top}p_i-c\\big)^2' },
+    { name: 'Fit the wall', cap: `The button is shiny metal, so its depth is unreliable. The wall around it is fine, so we fit a plane to that instead. We take only the ring of points around the button, and least squares gives the plane that is closest to all of them. The points are ${B.plane_rms_mm} mm off it on average (RMS).`, tex: '\\min_{\\|n\\|=1,\\,c}\\ \\sum_{i\\in\\text{ring}}\\big(n^{\\top}p_i-c\\big)^2' },
     { name: 'Get a 3D point', cap: 'Each pixel is a ray from the camera. We follow the button\'s ray until it hits the wall, which gives a 3D point. Then we multiply the transforms from camera to torso to pelvis, using the measured joint angles. The wall\'s normal tells us which way to push.', tex: `\\begin{aligned}&p_c=d\\,K^{-1}\\begin{bmatrix}u\\\\v\\\\1\\end{bmatrix}=\\begin{bmatrix}${fx(B.p_cam)}\\end{bmatrix}\\\\[8pt] &p_b=g_{bt}(\\theta)\\,g_{tc}\\,p_c\\end{aligned}` },
   ];
   const col = $('.stepcol');
@@ -146,6 +146,6 @@ export async function perception(root, still) {
       $('.note').innerHTML = `Button at <b>${B.p_world.map(x => x.toFixed(3)).join(', ')} m</b> (ahead, left, up from the feet), ${(B.diameter_m * 100).toFixed(1)} cm wide`;
     }
   }
-  v.tick = dt => { if (cur === 3 && !R.done) { R.wait -= dt; if (R.wait < 0) { fit(); R.wait = R.k < 6 ? 0.45 : 0.12; } } };
+  v.tick = dt => { if (cur === 3 && !R.done) { R.wait -= dt; if (R.wait < 0) { fit(); R.wait = 0.5; } } };
   go(0);
 }

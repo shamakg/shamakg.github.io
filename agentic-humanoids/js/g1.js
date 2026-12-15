@@ -23,6 +23,40 @@ export function loadModel() {
   return modelPromise;
 }
 
+// The model comes with a rubber hand; ours is an Inspire hand. For the pressing arm we keep the wrist, drop the rubber
+// hand (everything past x = CUT in the wrist frame) and draw a closed hand with the index finger out, ending at `tip`.
+const CUT = 0.05;
+const cutCache = new Map();
+function wristOnly(g) {
+  if (!cutCache.has(g)) {
+    const p = g.attributes.position, ix = g.index.array, keep = [];
+    for (let i = 0; i < ix.length; i += 3) if (Math.min(p.getX(ix[i]), p.getX(ix[i + 1]), p.getX(ix[i + 2])) < CUT) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+    const c = new THREE.BufferGeometry(); c.setAttribute('position', p); c.setAttribute('normal', g.attributes.normal); c.setIndex(keep); cutCache.set(g, c);
+  }
+  return cutCache.get(g);
+}
+function slab(x0, x1, z0, z1, y0, y1, rad) { // rounded box: outline in x-z, thickness along y
+  const b = 0.005, s = new THREE.Shape(), X0 = x0 + b, X1 = x1 - b, Z0 = z0 + b, Z1 = z1 - b;
+  s.moveTo(X0 + rad, Z0); s.lineTo(X1 - rad, Z0); s.quadraticCurveTo(X1, Z0, X1, Z0 + rad); s.lineTo(X1, Z1 - rad); s.quadraticCurveTo(X1, Z1, X1 - rad, Z1);
+  s.lineTo(X0 + rad, Z1); s.quadraticCurveTo(X0, Z1, X0, Z1 - rad); s.lineTo(X0, Z0 + rad); s.quadraticCurveTo(X0, Z0, X0 + rad, Z0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: y1 - y0 - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 8 });
+  return g.rotateX(Math.PI / 2).translate(0, y1 - b, 0);
+}
+function pointingHand(tip, light, dark) {
+  const h = new THREE.Group(), add = (g, m) => h.add(new THREE.Mesh(g, m));
+  const seg = (a, b, rad, m) => { // a rounded bar whose ends touch a and b
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), g = new THREE.Mesh(new THREE.CapsuleGeometry(rad, Math.max(L - 2 * rad, 1e-3), 6, 16), m);
+    g.position.copy(A).lerp(B, 0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); h.add(g);
+  };
+  add(slab(0.044, 0.162, -0.043, 0.048, -0.024, 0.013, 0.012), dark);
+  add(slab(0.062, 0.154, -0.037, 0.042, -0.031, -0.018, 0.012), light);
+  const k = [0.145, 0.0, tip[2]], at = s => k.map((x, i) => x + (tip[i] - x) * s);
+  seg(k, at(0.52), 0.0095, dark); seg(at(0.4), tip, 0.0082, light);
+  for (const z of [0.0125, -0.0105, -0.0325]) { seg([0.148, -0.008, z], [0.190, 0.006, z], 0.0095, dark); seg([0.184, -0.002, z], [0.178, 0.038, z], 0.0088, light); seg([0.184, 0.034, z], [0.146, 0.030, z], 0.0082, dark); }
+  seg([0.082, 0.004, 0.040], [0.112, 0.034, 0.034], 0.0105, dark); seg([0.106, 0.031, 0.036], [0.156, 0.046, 0.016], 0.009, light);
+  return h;
+}
+
 const Q = (w, x, y, z) => new THREE.Quaternion(x, y, z, w);
 
 export class G1 extends THREE.Group {
@@ -45,18 +79,13 @@ export class G1 extends THREE.Group {
       this.nodes.push(n);
       if (b.axis) this.joints[b.q] = { node: n, axis: new THREE.Vector3(...b.axis), lo: b.range[0], hi: b.range[1], name: b.joint };
     });
-    for (const p of model.parts) this.nodes[p.body].add(new THREE.Mesh(p.g, mats[p.dark ? 1 : 0]));
+    const pointing = finger && finger[0] > 0.2, last = model.bodies.length - 1;
+    for (const p of model.parts) this.nodes[p.body].add(new THREE.Mesh(pointing && p.body === last ? wristOnly(p.g) : p.g, mats[p.dark ? 1 : 0]));
     this.wrist = this.nodes[this.nodes.length - 1];
     this.tip = new THREE.Object3D();
     this.wrist.add(this.tip);
-    if (finger) {
-      const a = new THREE.Vector3(0.1, 0.004, 0.024), b = new THREE.Vector3(...finger);
-      this.tip.position.copy(b);
-      const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0075, a.distanceTo(b) - 0.0075, 6, 14), mats[1]);
-      f.position.copy(a).lerp(b, 0.5);
-      f.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-      this.wrist.add(f);
-    }
+    if (finger) this.tip.position.fromArray(finger);
+    if (pointing) this.wrist.add(pointingHand(finger, mats[0], mats[1]));
     this.q = new Float64Array(29);
   }
   setQ(q) {

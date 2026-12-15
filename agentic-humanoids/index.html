@@ -28,7 +28,7 @@
 </div>
 <div class="phases" id="phases"></div>
 </figure>
-<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="#impl">How it works</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
+<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4"><b>Watch the video (1:33)</b></a><a href="#impl">How it works</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
 </div></header>
 <aside id="miss" aria-hidden="true"><svg viewBox="-80 -80 160 160"><circle class="m"/><circle class="b" r="11"/></svg><b></b><span></span></aside>
 <main>
@@ -42,7 +42,7 @@
 <div><h4>Why It Is New</h4><p>Very few people have done this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both trained their own controllers. We did not find one that only uses pretrained models.</p></div>
 </div>
 <p class="big">Just connecting these models does not work.</p>
-<p>When we only chained them together, walking up and pressing a button worked 0 out of 70 times in simulation. With the perception, inverse kinematics and camera feedback we wrote, it works 48 out of 70 times. That part is classical robotics, and it is most of this page.</p>
+<p>When we only chained them together, walking up and pressing a button worked 0 out of 70 times in simulation, because the robot stopped about 60 cm short. With the re-grounding, inverse kinematics and hand feedback we wrote, it works 48 out of 70 times. On the real robot it also has to find the button by itself. All of that is classical robotics, and it is most of this page.</p>
 <h3 id="button">Why a Button?</h3>
 <p>An agent is only useful if the hand ends up where the agent asked. A button is a good test, because you either press it or you miss.</p>
 <div class="cols c3" id="problem" data-miss="105" data-what="other trackers">
@@ -258,6 +258,7 @@
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
 <h3 id="robot">On the Real Robot</h3>
+<p>Short on time? Our <a href="assets/video/project.mp4">90 second video</a> goes over why we did this and shows it working.</p>
 <div class="reals">
 <figure><h4>1. Just the press</h4><div class="vid"><video data-auto preload="none" src="assets/video/press.mp4" poster="assets/video/press.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed, uncut</span></div><figcaption>One press from start to finish.</figcaption></figure>
 <figure id="demo"><h4>2. The press and the walk</h4><div class="vid"><video data-auto preload="none" src="assets/video/demo.mp4" poster="assets/video/demo.jpg" muted loop playsinline></video><span class="corner">real robot, 2× speed</span><span class="say" aria-hidden="true"></span></div>
@@ -347,7 +348,7 @@
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>
 <div><dt>CAD</dt><dd>none, we did not design any hardware</dd></div>
 <div><dt>Data sheets</dt><dd><a href="https://www.unitree.com/g1">Unitree G1</a>, <a href="https://www.realsenseai.com/products/depth-camera-d435i/">RealSense D435i</a>, <a href="https://en.inspire-robots.com/product/rh56bfx/">Inspire RH56</a></dd></div>
-<div><dt>Videos</dt><dd><a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
+<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
 <div><dt>Models we used</dt><dd><a href="https://github.com/genrobo/DreamControl">DreamControl</a>, <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC</a></dd></div>
 </dl>
 </div><div>

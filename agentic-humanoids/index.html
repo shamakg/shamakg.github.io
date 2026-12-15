@@ -92,6 +92,25 @@
   </div>
   <div class="stepcol"></div>
 </div>
+<p>In code, those last two steps are short. All the code on this page is from our shared library, not something the agent writes for one task.</p>
+<!-- CODE plane --><figure class="code"><p class="file">real/button.py</p><pre tabindex="0" aria-label="Python code from real/button.py"><code><b>for</b> _ <b>in</b> range(2):
+    m = pc.mean(0)
+<mark>    n = np.linalg.svd(pc - m, full_matrices=<b>False</b>)[2][-1]</mark>
+    res = (pc - m) @ n
+    keep = np.abs(res) &lt; max(3 * np.std(res), 0.004)
+    ...
+    pc = pc[keep]</code></pre><figcaption>The final wall fit: the normal is the last right singular vector. We drop the points that are more than 4 mm or three standard deviations off, whichever is larger, and fit again.</figcaption></figure><!-- /CODE -->
+<!-- CODE camera --><figure class="code"><p class="file">perception/camera.py, perception/kinematics.py</p><pre tabindex="0" aria-label="Python code from perception/camera.py, perception/kinematics.py"><code><b>def</b> backproject(self, uv, depth) -&gt; np.ndarray:
+    ...
+<mark>    x = (uv[:, 0] - self.cx) / self.fx * z</mark>
+<mark>    y = (uv[:, 1] - self.cy) / self.fy * z</mark>
+    <b>return</b> np.stack([x, y, z], axis=1)
+
+<b>def</b> torso_in_world(pelvis_w: Pose, q29) -&gt; Pose:
+<mark>    <b>return</b> pelvis_w @ torso_in_pelvis_from_q(q29)</mark>
+
+<b>def</b> camera_pose_world(pelvis_w: Pose, q29, cfg: CameraConfig) -&gt; Pose:
+<mark>    <b>return</b> torso_in_world(pelvis_w, q29) @ mount_pose_in_link(cfg)</mark></code></pre><figcaption>Pixel to camera frame, then camera to torso to pelvis to world. <code>@</code> composes two transforms in SE(3).</figcaption></figure><!-- /CODE -->
 <figure><svg class="chart" id="repeat" viewBox="0 0 800 190" role="img" aria-label="Measured button height in each capture"></svg>
 <figcaption>The same button measured from different standing spots. 19 captures agree to 9 mm (one standard deviation). In 4, the panel was cut off and the detector picked a circle on the poster beside it, so now a circle inside the panel always wins.</figcaption></figure>
 
@@ -116,12 +135,31 @@
 <figure class="wide" id="poe"><div class="three" style="height:470px"><span class="hint">drag to turn</span></div>
 <p class="poe" aria-label="g of theta equals the product of seven joint exponentials times g of zero"></p><p class="what" aria-live="off"></p>
 <figcaption>The robot model comes with a stock rubber hand, so we drew a simple version of our Inspire hand with its index finger out. We animate the last joint first because the product is applied from right to left. That way each joint turns about the axis it had at zero, which is the one we wrote down.</figcaption></figure>
+<!-- CODE chain --><figure class="code"><p class="file">motiongen/ik/arm_chain.py</p><pre tabindex="0" aria-label="Python code from motiongen/ik/arm_chain.py"><code><b>for</b> i <b>in</b> range(len(self._bodies)):
+    p = p + np.einsum("nij,j-&gt;ni", r, self._pos[i])
+    r_pre = r @ self._rot[i]
+    origins[:, i] = p
+    axes[:, i] = r_pre @ self._axis[i]
+<mark>    r = r_pre @ _rodrigues(self._axis[i], qc[:, i])</mark>
+tip = p + np.einsum("nij,j-&gt;ni", r, self.tip_offset)
+
+<b>def</b> tip_pos_jac(self, q: np.ndarray) -&gt; tuple[np.ndarray, np.ndarray]:
+    ...
+<mark>    jac = np.cross(axes[:, sel], tip[:, <b>None</b>, :] - origins[:, sel])<i>  # (N, nv, 3)</i></mark></code></pre><figcaption>The same kinematics in code, one link at a time. While we multiply, we keep each joint’s axis and origin, so the Jacobian comes almost for free: each column is <span data-m="\omega_i \times (p - q_i)"></span>.</figcaption></figure><!-- /CODE -->
 <h3>Inverse Kinematics</h3>
 <p>Now we know the miss. We could just move the hand at the last moment, but then the arm would jump. Instead we spread the correction over the whole reach with a smooth weight, and solve for the seven joint angles at every frame.</p>
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_blend.mp4" poster="assets/video/math_blend.jpg" muted loop playsinline aria-label="The generated reach misses the target by 107 mm. A smooth weight bends the whole path onto it."></video><figcaption>A motion that ran on the real robot. It misses by 107 mm before IK and by under 0.01 mm after, on paper.</figcaption></figure>
 
 <h3 data-miss="1" data-what="after our IK">Damping</h3>
 <p>How do we solve for those angles? The Jacobian tells us how the hand moves when the joints move, <span data-m="\Delta p = J\,\Delta\theta"></span>. The arm has seven joints and the hand position has three numbers, so we use the pseudoinverse to get the smallest joint step that works:</p><div class="eq" data-tex="\Delta\theta = J^\top (J J^\top)^{-1} r"></div><p>Where <span data-m="r"></span> is how far the hand still has to go. This breaks near a singularity. When the arm is almost straight, <span data-m="JJ^\top"></span> is almost not invertible, and a tiny <span data-m="r"></span> asks for a huge joint step. The fix is to add a small number <span data-m="\mu"></span> before inverting, which is called damped least squares:</p><div class="eq" data-tex="\Delta\theta = J^\top (J J^\top + \mu I)^{-1} r"></div><p>A bigger <span data-m="\mu"></span> means smaller, safer steps, but more of them.</p>
+<!-- CODE dls --><figure class="code"><p class="file">motiongen/ik/arm_chain.py</p><pre tabindex="0" aria-label="Python code from motiongen/ik/arm_chain.py"><code><b>for</b> _ <b>in</b> range(iters):
+<mark>    jjt = jac @ np.transpose(jac, (0, 2, 1)) + (lam**2)[:, <b>None</b>, <b>None</b>] * np.eye(3)</mark>
+<mark>    dx = np.einsum("nji,nj-&gt;ni", jac, np.linalg.solve(jjt, err[..., <b>None</b>])[..., 0])</mark>
+    xn = np.clip(x + dx, lo, hi)
+    ...
+    ok = cost_n &lt; cost
+    ...
+    lam = np.where(ok, np.maximum(lam * 0.5, 1e-4), np.minimum(lam * 4.0, 10.0))</code></pre><figcaption>Here <span data-m="\mu"></span> is <code>lam**2</code>. If a step makes the error worse, we reject it and multiply <code>lam</code> by 4. If it helps, we halve it. The solver for a whole motion uses the same idea on all frames together.</figcaption></figure><!-- /CODE -->
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_damping.mp4" poster="assets/video/math_damping.jpg" muted loop playsinline aria-label="Two planar arms follow the same target to full stretch. Without damping the joints thrash."></video><figcaption>Same target, one solver step per frame. Past full stretch, the undamped arm thrashes.</figcaption></figure>
 
 <h3>Where to Stand</h3>
@@ -149,6 +187,10 @@
 <p>Why not 100%? The arm does not respond evenly. In one test we asked for 1.6 cm and it moved 9 cm.</p></div></div>
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_servo.mp4" poster="assets/video/math_servo.jpg" muted loop playsinline aria-label="A camera mounting error shifts both measurements equally and cancels. The error then shrinks with every check."></video><figcaption>Both points come from the same camera, so an error b in how it is mounted cancels out.</figcaption></figure>
 
+<!-- CODE servo --><figure class="code"><p class="file">scripts/real/robot/reach_servo.py</p><pre tabindex="0" aria-label="Python code from scripts/real/robot/reach_servo.py"><code><mark>new = total - float(spec["gain"]) * e</mark>
+cap = float(spec["max_correction_m"])
+<b>if</b> np.linalg.norm(new) &gt; cap:<i>  # the accumulated correction is bounded too</i>
+    new = new * cap / np.linalg.norm(new)</code></pre><figcaption>One camera check on the robot. <code>total</code> is the correction so far and <code>e</code> is the new error, so it adds up like an integral term. The gain is 0.6, and we never shift by more than 12 cm.</figcaption></figure><!-- /CODE -->
 <h3 data-miss="27" data-what="with our servo">Re-grounding</h3>
 <p>When we ask SONIC to walk, it covers only 40 to 70% of the distance. So after walking we measure where the pelvis really is and write the button’s position in that frame again.</p>
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_ground.mp4" poster="assets/video/math_ground.jpg" muted loop playsinline aria-label="Seen from above, the robot stops short of the commanded spot, measures its pose, and walks on until the button is in reach."></video><figcaption>Seen from above.</figcaption></figure>

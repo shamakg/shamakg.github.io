@@ -192,10 +192,8 @@ table { margin: 20px 0 14px; } th, td { padding-top: 10px; padding-bottom: 10px;
 .cred .links { display: flex; flex-wrap: wrap; gap: 6px 22px; } .cred .links a { margin: 0; } .err { margin-top: 18px; }
 @media (max-width: 760px) { #bars text { font-size: 20px; } .err { margin-top: 26px; } figure:has(.minw, .sysw) figcaption::before { content: "Swipe sideways to see it all. "; color: var(--ink); } }
 
-/* ---- code from our library ---- */
-.code { width: min(1000px, calc(100vw - max(40px, calc(50vw - 380px)))); }
-.code .file { margin: 0; padding: 6px 0; border-top: 2px solid var(--ink); font-size: 15px; color: var(--soft); }
-.code pre { margin: 0; padding: 14px 0 16px; overflow-x: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 14.5px/1.65 Menlo, Consolas, "DejaVu Sans Mono", monospace; tab-size: 4; }
-.code pre code { display: block; width: max-content; min-width: 100%; font: inherit; } .code pre b { font-weight: 700; } .code pre i { color: var(--soft); font-style: normal; }
-.code mark { background: none; color: var(--blue); } figcaption code { font: .88em Menlo, Consolas, monospace; }
-@media (max-width: 760px) { .code { width: 100%; } .code pre { font-size: 12.5px; } }
+/* ---- functions we used ---- */
+.fns { max-width: 800px; margin: 22px 0 36px; border-top: 2px solid var(--ink); }
+.fns div { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 4px 20px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.fns dt { font: 15px/1.5 Menlo, Consolas, "DejaVu Sans Mono", monospace; } .fns dd { margin: 0; font-size: 17px; line-height: 1.4; color: var(--soft); }
+@media (max-width: 760px) { .fns div { grid-template-columns: minmax(0, 1fr); } .fns dt { font-size: 14px; } .fns dd { font-size: 16px; } }

@@ -190,7 +190,7 @@ table { margin: 20px 0 14px; } th, td { padding-top: 10px; padding-bottom: 10px;
 }
 
 .cred .links { display: flex; flex-wrap: wrap; gap: 6px 22px; } .cred .links a { margin: 0; } .err { margin-top: 18px; }
-@media (max-width: 760px) { #bars text { font-size: 20px; } .err { margin-top: 26px; } figure:has(.minw, .sysw) figcaption::before { content: "Swipe sideways to see it all. "; color: var(--ink); } }
+@media (max-width: 760px) { .err { margin-top: 26px; } figure:has(.minw, .sysw) figcaption::before { content: "Swipe sideways to see it all. "; color: var(--ink); } }
 
 /* ---- functions we used ---- */
 .fns { max-width: 800px; margin: 22px 0 36px; border-top: 2px solid var(--ink); }
@@ -311,3 +311,5 @@ nav { top: 40px; font-size: 14px; line-height: 1.5; } @media (max-height: 860px)
 @media (max-width: 760px) { .relay { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 10px; } .relay b { font-size: 17px; } .relay div > span { font-size: 15px; } .tally { grid-template-columns: minmax(0, 1fr); gap: 26px; } .run.pics { gap: 22px 12px; } .run.pics .say { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .relay .say u::after { animation: none; } .tally circle { transition: none; } }
 .relay .say u { text-decoration: none; } .relay .say i { font-style: normal; color: #4a5057; }
+#bars .lab { font-size: 23px; fill: var(--ink); } #bars .num { font-size: 27px; } #bars .track { fill: #eef0f1; } #bars .bar { fill: #9aa2aa; } #bars .bar.hi { fill: var(--blue); }
+@media (max-width: 760px) { #bars .lab { font-size: 27px; } }

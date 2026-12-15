@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=8cc7e9bd';
-import { replay } from './arm.js?v=8cc7e9bd';
-import { exponentials, wall, sag } from './course.js?v=8cc7e9bd';
-import { system } from './system.js?v=8cc7e9bd';
+import { hero, perception } from './elevator.js?v=185bfc70';
+import { replay } from './arm.js?v=185bfc70';
+import { exponentials, wall, sag } from './course.js?v=185bfc70';
+import { system } from './system.js?v=185bfc70';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,9 +83,8 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 
 // success rates
 {
-  const s = $('#bars'), R = [['Walking up', null], ['open loop', 0, 0, .052], ['+ re-ground and IK', 26, .268, .489], ['+ servo', 48, .57, .782], ['Standing', null], ['open loop', 29, .306, .531], ['+ re-ground and IK', 35, .386, .614], ['+ servo', 60, .757, .921]];
-  let y = 0; const X = v => 190 + v * 540;
-  s.innerHTML = R.map(([n, k, lo, hi]) => { y += k === null ? 34 : 29; return k === null ? `<text class="t" x="0" y="${y}" font-weight="600">${n}</text>` : `<text x="176" y="${y + 5}" text-anchor="end">${n}</text><rect class="bar ${n === '+ servo' ? 'hi' : ''}" x="190" y="${y - 9}" height="18" width="0" data-w="${k / 70 * 540}"/><line x1="${X(lo)}" x2="${X(hi)}" y1="${y}" y2="${y}" stroke="#000" stroke-width="1.5"/><text class="t" x="${X(hi) + 9}" y="${y + 5}">${k} / 70</text>`; }).join('');
+  const s = $('#bars'), R = [['Walk up and press, no corrections', 0], ['Measure where we stopped, then plan the reach again', 26], ['Also check the hand and correct it before pressing', 48]], w = 640;
+  s.innerHTML = R.map(([n, k], i) => { const y = i * 84; return `<text class="lab" x="0" y="${y + 20}">${n}</text><rect class="track" x="0" y="${y + 32}" width="${w}" height="30"/><rect class="bar ${i === 2 ? 'hi' : ''}" x="0" y="${y + 32}" height="30" width="0" data-w="${k / 70 * w}"/><text class="num" x="${w + 18}" y="${y + 56}">${k} / 70</text>`; }).join('');
   when(s, () => $$('.bar', s).forEach((b, i) => setTimeout(() => tween(800, u => b.setAttribute('width', b.dataset.w * u)), i * 90)), '-100px');
 }
 

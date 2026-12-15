@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=8cc7e9bd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=185bfc70">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=8cc7e9bd"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=185bfc70"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -260,8 +260,8 @@
 <p>When we ask SONIC to walk, it covers only 40 to 70% of the distance. So after walking we measure where the pelvis really is and write the button’s position in that frame again.</p>
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_ground.mp4" poster="assets/video/math_ground.jpg" muted loop playsinline aria-label="Seen from above, the robot stops short of the commanded spot, measures its pose, and walks on until the button is in reach."></video><figcaption>Seen from above.</figcaption></figure>
 </div><div>
-<figure><div><svg class="chart" id="bars" viewBox="0 0 800 260" role="img" aria-label="Success rates with each correction"></svg></div>
-<figcaption>70 simulated presses per row, with 95% intervals. The walking rows with correction were added after we saw the first results.</figcaption></figure>
+<figure><div><svg class="chart" id="bars" viewBox="0 0 760 236" role="img" aria-label="Successful presses out of 70: 0 with no corrections, 26 after measuring again, 48 after also correcting the hand"></svg></div>
+<figcaption>Successful presses out of 70 in simulation. We added the two corrections after seeing the first result.</figcaption></figure>
 <h4>Which Way to Walk?</h4>
 <p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet.</p>
 </div></div>

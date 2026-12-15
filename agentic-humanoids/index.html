@@ -13,8 +13,8 @@
 <a class="g" href="#top">Introduction</a><a href="#problem">The problem</a><a href="#ambition">Ambition</a>
 <a class="g" href="#system">Design</a><a href="#system">System</a><a href="#design">Choices</a>
 <a class="g" href="#see">Implementation</a><a href="#see">Perception</a><a href="#agent">Agent</a><a href="#plan">Planning</a><a href="#control">Control</a><a href="#hardware">Hardware</a>
-<a class="g" href="#results">Results</a><a href="#suite">Task suite</a><a href="#proposal">Proposal</a>
-<a class="g" href="#next">Conclusion</a>
+<a class="g" href="#results">Results</a><a href="#suite">Task suite</a>
+<a class="g" href="#next">Conclusion</a><a href="#proposal">Proposal</a>
 <a class="g" href="#team">Team</a>
 <a class="g" href="#materials">Materials</a>
 </nav>
@@ -197,24 +197,20 @@
 <h3>Other Tasks</h3>
 <figure id="sims"><div class="car" tabindex="0" aria-label="Simulation videos"></div><div class="carctl"><span class="what"></span><button class="prev" aria-label="Previous">←</button><span class="pos"></span><button class="next" aria-label="Next">→</button></div></figure>
 
-<h3 id="proposal">What We Proposed</h3>
-<p>So did we do what our proposal said? Mostly. Here are its goals, one by one.</p>
-<table class="prop"><thead><tr><th>We proposed to</th><th>What happened</th><th></th></tr></thead><tbody>
-<tr><td>Set up the simulator and track DreamControl motions with SONIC</td><td>SONIC followed all 14 of their clips without falling and without any retraining, with 22 mm of average joint position error. We never tested sitting, which was also on our list.</td><td class="ok">Done</td></tr>
-<tr><td>Wrap DreamControl as a service that takes any 3D target</td><td>We built it. All 81 targets within reach gave a motion that ends within about 1 mm of the target. It takes about two minutes, and targets out of reach are refused right away.</td><td class="ok">Done</td></tr>
-<tr><td>Press buttons from 1.0 to 1.5 m high and 0.4 m to each side</td><td>We tested the whole range. Standing, the arm only reaches up to 1.3 m, and not at every side position, so it refuses the rest.</td><td class="mid">Partly</td></tr>
-<tr><td>Pick from a table, from the side and the top, and from the ground</td><td>Side picks work. Top picks are planned but we never ran them through SONIC. Ground picks only work from a low stand, and rarely.</td><td class="mid">Partly</td></tr>
-<tr><td>Perception as function calls, with RANSAC for the table</td><td>Each step is its own function, like <code>ransac_plane()</code> and <code>find_buttons()</code>. In simulation, with perfect depth, the median button error is 0.5 mm or less.</td><td class="ok">Done</td></tr>
-<tr><td>An agent that answers in JSON and splits a task into steps</td><td>Typing “press the button and then dance” runs both, in order. With Claude live, 8 of 9 sentences worked. It turned down the ninth, “do the moonwalk,” because we have no such skill.</td><td class="ok">Done</td></tr>
-<tr><td>Measure success across positions and noise</td><td>70 presses per setup. When we add random noise to the target, 8 cm in each direction, success drops from 58% to 8%, so good perception matters.</td><td class="ok">Done</td></tr>
-<tr><td>Run the full pipeline on the real G1</td><td>It presses a real elevator button 7 times out of 10. To save time there, we start from a motion DreamControl’s authors already generated.</td><td class="ok">Done</td></tr>
-<tr><td>Measure tracking error and jitter</td><td>On the robot the fingertip was 70 mm off the plan (median of one run) before we added the camera. We only measured jitter in simulation.</td><td class="mid">Partly</td></tr>
-<tr><td>Pick balls off the ground and put them in a basket on the robot</td><td>We chose to get the elevator working first. In simulation it puts a cube in a basket 6 times out of 9.</td><td class="no">Not yet</td></tr>
-<tr><td>Share the code, a benchmark, a demo video and a paper</td><td>The benchmark and the videos are on this page. We wrote this report instead of a paper, and the code is not public yet.</td><td class="mid">Partly</td></tr>
-</tbody></table>
-
 <h2 id="next" data-miss="27" data-what="with our servo">Conclusion</h2>
 <p>Did we do what we set out to do? Mostly. The robot finds the button without markers, stayed on its feet in all 78 simulated runs of our named motions, and refuses any plan that breaks its speed, reach or clearance limits. It presses the button 7 times out of 10, so the last centimeter is still the hard part.</p>
+<p>Here is how that compares to the main goals in our proposal, and whether we did each one in simulation or on the real robot.</p>
+<table class="prop" id="proposal"><thead><tr><th>We proposed to</th><th>What happened</th><th>Where</th><th></th></tr></thead><tbody>
+<tr><td>Set up the simulator and track DreamControl motions with SONIC</td><td>SONIC followed all 14 of their clips without falling and without any retraining, with 22 mm of average joint position error. We never tested sitting, which was also on our list.</td><td>Simulation</td><td class="ok">Done</td></tr>
+<tr><td>Wrap DreamControl as a service that takes any 3D target</td><td>We built it. All 81 targets within reach gave a motion that ends within about 1 mm of the target. It takes about two minutes, and targets out of reach are refused right away.</td><td>Simulation</td><td class="ok">Done</td></tr>
+<tr><td>Press buttons from 1.0 to 1.5 m high and 0.4 m to each side</td><td>We tested the whole range. Standing, the arm only reaches up to 1.3 m, and not at every side position, so it refuses the rest.</td><td>Simulation</td><td class="mid">Partly</td></tr>
+<tr><td>Pick from a table, from the side and the top, and from the ground</td><td>Side picks work. Top picks are planned but we never ran them through SONIC. Ground picks only work from a low stand, and rarely.</td><td>Simulation</td><td class="mid">Partly</td></tr>
+<tr><td>Perception as function calls, with RANSAC for the table</td><td>Each step is its own function, like <code>ransac_plane()</code> and <code>find_buttons()</code>. In simulation, with perfect depth, the median button error is 0.5 mm or less. On the robot, 19 measurements of the same button agree to 9 mm.</td><td>Both</td><td class="ok">Done</td></tr>
+<tr><td>An agent that answers in JSON and splits a task into steps</td><td>In simulation, typing “press the button and then dance” runs both, in order, and 8 of 9 sentences worked. It turned down the ninth, “do the moonwalk,” because we have no such skill. On the robot, Claude reads the sentence and picks the press.</td><td>Both</td><td class="ok">Done</td></tr>
+<tr><td>Measure success across positions and noise</td><td>70 presses per setup. When we add random noise to the target, 8 cm in each direction, success drops from 58% to 8%, so good perception matters.</td><td>Simulation</td><td class="ok">Done</td></tr>
+<tr><td>Run the full pipeline on the real G1</td><td>It presses a real elevator button 7 times out of 10. To save time there, we start from a motion DreamControl’s authors already generated.</td><td>Real robot</td><td class="ok">Done</td></tr>
+<tr><td>Measure tracking error and jitter</td><td>On the robot the fingertip was 70 mm off the plan (median of one run) before we added the camera. We measured jitter only in simulation.</td><td>Both</td><td class="mid">Partly</td></tr>
+</tbody></table>
 <p>The arm still sags, so next we would retrain SONIC with the weight of these hands. We would also have the robot see which door opened and measure the distance itself, instead of us telling it. Then it could press, wait and walk in without us standing next to it.</p>
 
 <h2 id="team" data-miss="27" data-what="with our servo">Team</h2>

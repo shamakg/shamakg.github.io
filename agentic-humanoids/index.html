@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=185bfc70">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=17f5d012">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=185bfc70"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=17f5d012"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -33,39 +33,35 @@
 <aside id="miss" aria-hidden="true"><svg viewBox="-80 -80 160 160"><circle class="m"/><circle class="b" r="11"/></svg><b></b><span></span></aside>
 <main>
 <h2 id="intro"><span class="no">1</span>Introduction</h2>
-<h3 class="vh" id="goal">The End Goal</h3>
-<p class="lead">Can an AI agent run a humanoid robot without training anything new? We wanted to ask a humanoid robot to press an elevator button, and have it actually do it. You type “press the elevator button.” The robot finds the button with its head camera, plans a reach, checks its fingertip against the button, and presses. Nobody drives it during the press, and it was never trained on this elevator.</p>
-<h3 id="agentic">Why an Agent?</h3>
-<div class="cols">
-<div><h4>The Idea</h4><p>This is the whole point of our project. Today, if you want a humanoid to do something new, you usually train a new policy for it, and then do that again for the next task. But pretrained models can already understand a sentence, generate human motion and keep a robot balanced. So what if we train nothing, and let an agent put them together?</p></div>
-<div><h4>Why It Is New</h4><p>Very few people have done this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both trained their own controllers. We did not find one that only uses pretrained models.</p></div>
-</div>
+<h3 class="vh" id="goal">The end goal</h3>
+<p class="lead">Can an AI agent run a humanoid robot without training anything new? We wanted to ask a humanoid robot to press an elevator button, and have it actually do it. You type “press the elevator button.” From there the robot finds the button with its head camera, plans a reach, checks where its fingertip is compared to the button, and presses it, without anyone driving it and without ever having been trained on this elevator.</p>
+<h3 id="agentic">Why use an agent?</h3>
+<p>This is the whole point of our project. Today, if you want a humanoid to do something new, you usually train a new policy for it, and then you do that all over again for the next task. But there are already pretrained models that can understand a sentence, generate human motion or keep a robot balanced, so we wondered what would happen if we trained nothing and let an agent put them together.</p>
+<p>Very few people have tried this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both of them trained their own controllers. We did not find one that only uses pretrained models.</p>
 <figure class="wide relay" id="relay">
 <div><p class="say" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
 <div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are where the wrist presses and where it pulls back to.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
-<figcaption>To add a new task, we give the agent one more skill it can call. Nothing gets retrained.</figcaption></figure>
-<p class="big">Just connecting these models does not work.</p>
+<figcaption>If we want a new task, we write one more skill that the agent can call, and nothing has to be retrained.</figcaption></figure>
+<p>If you just connect these models, though, it does not work. We had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
 <figure class="wide tally" id="tally">
-<div><h4>Only chaining the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
-<div><h4>With what we wrote</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
+<div><h4>Just connecting the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
+<div><h4>With what we added</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
 <figcaption>Each dot is one simulated walk-up and press, grouped by result. Blue means it worked.</figcaption></figure>
-<p>On the real robot it also has to find the button by itself. All of that is classical robotics, and it is most of this project.</p>
-<h3 id="button">Why a Button?</h3>
-<p>An agent is only useful if the hand ends up where the agent asked. A button is a good test, because you either press it or you miss.</p>
-<div class="cols c3" id="problem" data-miss="105" data-what="other trackers">
-<div><h4>Why It Is Interesting</h4><p>An elevator button is 3 cm wide. Today’s pretrained models can already make a humanoid move naturally and stay standing, but two recent ones miss their hand targets by 8 to 13 cm <a class="cite" href="#r1">[1]</a>. So the robot looks great, and then it presses the wall.</p></div>
-<div><h4>What We Had to Solve</h4><p>How do we go from 10 cm to a button? Almost all of the answer is classical robotics: finding the button, moving between frames, inverse kinematics and feedback.</p></div>
-<div><h4>Where It Could Be Used</h4><p>Buildings are made for people. A robot that delivers things in a hospital or an office has to use the same elevators, doors and light switches that we do, and all of them need a hand in exactly the right place.</p></div>
+<p>In this test the simulator tells the robot where the button is. On the real robot it has to find that out by itself too, so perception comes on top of this. All of that is classical robotics, and it is most of this project.</p>
+<h3 id="button">Why a button?</h3>
+<div id="problem" data-miss="105" data-what="other trackers">
+<p>An agent is only useful if the hand ends up where the agent asked, and a button is a good way to test that because you either press it or you miss. It is also harder than it sounds. An elevator button is 3 cm wide, and while today’s pretrained models can make a humanoid move naturally and stay standing, two recent ones miss their hand targets by 8 to 13 cm <a class="cite" href="#r1">[1]</a>. So the robot looks great, and then it presses the wall.</p>
+<p>So how do we get from a 10 cm miss to a button? It turned out that almost all of the answer was classical robotics: finding the button in the image, moving between frames, inverse kinematics and feedback.</p>
+<p>We think this is useful outside of our hallway too. Buildings are made for people, so a robot that delivers things in a hospital or an office has to use the same elevators, doors and light switches that we do, and for all of them the hand has to end up in exactly the right place.</p>
 </div>
 <figure class="wide"><div class="scroll"><svg class="chart minw" id="scale" viewBox="0 0 960 300" role="img" aria-label="Miss distances drawn to scale against the button"></svg></div>
 <figcaption>Drawn to scale. Each circle’s radius is how far the hand is from the target. Columns 2 and 3 are from our motion benchmark, 4 and 5 are medians of 70 simulated presses.</figcaption></figure>
 
-<h3 id="ambition">Why This Is Ambitious</h3>
-<p class="big">All the robot gets from us for a press is one typed sentence.</p>
-<p>From “press the elevator button,” an agent has to pick the right skill, and then the robot has to find the button, plan a reach, keep 35 kg balanced on two feet and land on a 3 cm target. Nobody drives it, and no part of it was trained for this task.</p>
-<p>Pieces of this had been done before, but each time with something that makes the problem easier. We wanted to see how far we could get without it.</p>
+<h3 id="ambition">How is this different from what people have done?</h3>
+<p>For a press, all the robot gets from us is one typed sentence. From “press the elevator button,” the agent has to pick the right skill, and then the robot has to find the button, plan a reach, and land on a 3 cm target while keeping 35 kg balanced on two feet. We did not train any of it for this elevator.</p>
+<p>Other groups have done pieces of this, but each of them had something that made the problem easier, and we wanted to see how far we could get without it.</p>
 <table class="why amb"><thead><tr><th>Already done</th><th>What made it possible</th><th>What we tried</th></tr></thead><tbody>
 <tr><td>Put a language model in charge of a full-size humanoid <a class="cite" href="#r8">[8]</a></td><td>a walking policy they trained, and a hand policy for each skill, learned from human demonstrations</td><td>no training, the agent picks from skills we wrote</td></tr>
 <tr><td>Have an agent plan pick and place on this same humanoid <a class="cite" href="#r9">[9]</a></td><td>a whole-body controller they trained for it</td><td>pretrained models as they are, made accurate with geometry</td></tr>
@@ -76,17 +72,17 @@
 <p>Our median miss in simulation is 2.7 cm, and we pressed the real button 7 times out of 10. It was also risky: one group reports breaking two G1s while running their experiments <a class="cite" href="#r5">[5]</a>.</p>
 <h2 id="des"><span class="no">2</span>Design</h2>
 <div class="cols pair"><div>
-<h3 id="criteria">What It Has to Do</h3>
-<p>You type a sentence, and the robot presses the button. For us to call it working, it has to:</p>
+<h3 id="criteria">What it has to do</h3>
+<p>For us to say it works, the robot has to:</p>
 <ol class="crit">
 <li><b>Land on the button.</b> It is 3 cm wide, so the fingertip has to be within 1.5 cm of the center.</li>
-<li><b>Find it without markers.</b> We cannot put tags on every elevator.</li>
-<li><b>Work from a sentence.</b> Nobody drives the robot during the press.</li>
+<li><b>Find it without markers,</b> since we can’t go around putting tags on every elevator.</li>
+<li><b>Work from a sentence,</b> with no one holding a controller during the press.</li>
 <li><b>Stay standing</b> the whole time.</li>
 <li><b>Stop if unsure.</b> It should refuse a bad plan instead of trying it.</li>
 </ol>
 </div><div>
-<h4>Where We Used 106A</h4>
+<h4>Where we used 106A</h4>
 <table class="why"><thead><tr><th>Topic</th><th>What it does here</th><th>See it</th></tr></thead><tbody>
 <tr><td>Rigid motions, SE(3)</td><td>carry the button from camera to torso to pelvis</td><td><a href="#see">Perception</a></td></tr>
 <tr><td>Camera model</td><td>turns a pixel and a fitted wall into a 3D point</td><td><a href="#see">Perception</a></td></tr>
@@ -95,36 +91,34 @@
 <tr><td>Dynamics and PD control</td><td>explain why the hand sags and the ankles overheat</td><td><a href="#sag">Control</a></td></tr>
 </tbody></table>
 </div></div>
-<h3 id="system">The Design We Chose</h3>
+<h3 id="system">Our design</h3>
 <figure class="wide"><div class="scroll"><svg class="chart sysw" id="sys" viewBox="-2 0 963 452" role="img" aria-label="System diagram: agent, perception, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div>
 <p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
 <figcaption>Blue frames are what we built. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>
-<h3 id="design">Choices and Trade-offs</h3>
-<p>We let learned models handle natural motion and balance. Everything that has to be precise is geometry we wrote and can check.</p>
+<h3 id="design">What we chose, and why</h3>
+<p>We let the learned models do what they are good at, which is natural motion and balance. For anything that has to be precise we wrote the geometry ourselves, because then we can check it.</p>
 <table class="why"><thead><tr><th>We chose</th><th>over</th><th>because</th></tr></thead><tbody>
 <tr><td>Circle and plane fitting</td><td>a neural detector's box</td><td>a box has no depth and no push direction, and a fit reports its own error</td></tr>
 <tr><td>Depth from the fitted wall</td><td>the depth pixel on the button</td><td>polished metal returns bad depth</td></tr>
 <tr><td>Bending the whole reach</td><td>fixing only the contact pose</td><td>the joints never have to jump</td></tr>
 <tr><td>Feedback from the camera</td><td>calibrating the ankle encoders</td><td>the calibration worked in simulation and <a href="#lean">overheated the robot</a></td></tr>
 </tbody></table>
-<h3 id="real">What This Means for a Real Robot</h3>
-<div class="cols c3">
-<div><h4>Robustness</h4><p>A bad plan is refused before anything moves, and we can test each step alone. The weak spot is perception: in simulation, 8 cm of random noise on the target drops success from 58% to 8%.</p></div>
-<div><h4>Durability</h4><p>The ankles are the weak spot. When we made the robot lean, they <a href="#lean">reached 85 to 89 °C</a> in 70 seconds. So we correct the miss with the arm and not with the body.</p></div>
-<div><h4>Efficiency</h4><p>Each camera check takes about 0.8 s, and the robot has to stand still for it. We traded that time for accuracy. Finding the button needs no language model after the first time, so it is cheap to repeat.</p></div>
-</div>
+<h3 id="real">Would this hold up on a real job?</h3>
+<p>For robustness, the nice part is that a bad plan gets refused before anything moves, and that we can test each step alone. What worries us most is perception, because in simulation 8 cm of random noise on the target already drops success from 58% to 8%.</p>
+<p>For durability it is the ankles. When we made the robot lean forward, they <a href="#lean">reached 85 to 89 °C</a> in 70 seconds, so we now correct the miss with the arm and leave the body alone.</p>
+<p>We gave up some efficiency to be more accurate. Each camera check takes about 0.8 s, and the robot has to stand still for it. On the other hand, after the first time we don’t need a language model to find the button, so repeating a press is cheap.</p>
 
 <h2 id="impl"><span class="no">3</span>Implementation</h2>
 <section class="split parts"><div class="tx">
-<h3 id="hw">Hardware and Parts</h3>
-<p>We did not build any hardware. The robot, hands and camera are off the shelf, and our work is the software that makes them hit a button.</p>
+<h3 id="hw">Hardware</h3>
+<p>The robot, hands and camera are all off the shelf. What we made is the software that gets them to hit a button.</p>
 <table><tbody>
 <tr><td>Robot</td><td>Unitree G1, 35 kg, 29 motors with encoders</td></tr>
 <tr><td>Camera</td><td>RealSense D435i in the head, color and depth, pointing 48° down</td></tr>
 <tr><td>Hands</td><td>two Inspire RH56 hands. We press with the right index finger</td></tr>
 <tr><td>Computers</td><td>the one inside the G1 runs the balance controller, and a laptop runs perception and planning</td></tr>
 </tbody></table>
-<h4>What We Built</h4>
+<h4>What we built and what we used</h4>
 <table><thead><tr><th>We built</th><th>We used</th></tr></thead><tbody>
 <tr><td>Perception skills, camera-to-pelvis transforms, plane and circle fitting</td><td>Depth camera driver, OpenCV primitives, SAM and Grounding DINO weights</td></tr>
 <tr><td>The agent's tools and the plan it has to fill in</td><td>Claude</td></tr>
@@ -136,7 +130,7 @@
 <figure id="parts"><svg viewBox="0 0 1130 1090" role="img" aria-label="Photo of our G1 with its parts labelled"><image href="assets/img/g1_parts.jpg" width="720" height="1090"/><line x1="720" x2="720" y1="0" y2="1090" stroke="none"/><path d="M163 173L752 70" /><circle cx="163" cy="173" r="9"/><text class="a" x="764" y="74">RealSense D435i</text><text x="764" y="106">color and depth, in the head</text><path d="M178 400L752 250" /><circle cx="178" cy="400" r="9"/><text class="a" x="764" y="254">Onboard computer</text><text x="764" y="286">runs SONIC, 50 Hz</text><path d="M95 590L752 430" /><circle cx="95" cy="590" r="9"/><text class="a" x="764" y="434">7-joint right arm</text><text x="764" y="466">the joints our IK solves for</text><path d="M385 600L752 600" /><circle cx="385" cy="600" r="9"/><text class="a" x="764" y="604">Inspire RH56 hand</text><text x="764" y="636">28 cm from wrist to fingertip</text><path d="M135 650L752 770" /><circle cx="135" cy="650" r="9"/><text class="a" x="764" y="774">Pelvis</text><text x="764" y="806">the frame we plan in</text><path d="M210 1015L752 960" /><circle cx="210" cy="1015" r="9"/><text class="a" x="764" y="964">Ankles</text><text x="764" y="996">2 motors each, hold the lean</text></svg></figure>
 </div></section>
 
-<h3 id="steps">How One Press Works</h3>
+<h3 id="steps">One press, step by step</h3>
 <ol class="run pics">
 <li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
 <li><span class="say">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
@@ -147,11 +141,11 @@
 <li><img src="assets/img/r_look2.jpg" width="560" height="350" loading="lazy" alt="The fingertip stopped in front of the button"><b>Look again.</b> It stops 6 cm early, compares fingertip and button, and shifts the rest of the motion. <a href="#servo">Servoing</a></li>
 <li><img src="assets/img/r_press.jpg" width="560" height="350" loading="lazy" alt="The finger pressing the button"><b>Press and go.</b> It presses, backs its hand off, then turns and walks the way we told it to.</li>
 </ol>
-<h3 id="launch">Launch Scripts and Robot Model</h3>
+<h3 id="launch">Launch scripts</h3>
 <p>We did not use ROS. Our scripts talk to the G1 through Unitree’s own messages, so instead of launch files we have one shell script that runs every step in order.</p>
 <dl class="fns two-up"><div><dt>g1_task.sh go "…"</dt><dd>ours: takes the image, plans, checks, and copies the plan to the robot</dd></div><div><dt>g1_task.sh stream</dt><dd>ours: plays the checked plan on the robot</dd></div><div><dt>run_real.sh</dt><dd>ours: starts the SONIC controller on the robot</dd></div><div><dt>reach_servo.py</dt><dd>ours: runs the camera check in the middle of the press</dd></div><div><dt>sim_gate.sh</dt><dd>ours: plays a plan in MuJoCo with the same controller, to test it without the robot</dd></div><div><dt>g1_real.yaml</dt><dd>ours: every limit and setting in one file</dd></div><div><dt>g1_29dof…_FTP.urdf</dt><dd>Unitree’s robot model with Inspire hands. We took the hand’s size from it</dd></div></dl>
 
-<h3 id="see">Sensing and Perception</h3>
+<h3 id="see">Finding the button</h3>
 <p>How do we turn one picture into a point the arm can reach? This is a real frame from the elevator, processed by the code that ran on the robot.</p>
 <div class="scrolly wide percep" id="percep">
   <div class="stick">
@@ -169,7 +163,7 @@
 <figcaption>The same button measured from different standing spots. 19 captures agree to 9 mm (one standard deviation). In 4, the panel was cut off and the detector picked a circle on the poster beside it, so now a circle inside the panel always wins.</figcaption></figure>
 </div></div>
 
-<h3 id="agent">The Agent</h3>
+<h3 id="agent">What the agent does</h3>
 <p>We built each perception step as its own skill. The first time the robot sees the scene, Claude looks at the camera image and decides which skills to use and in what order. Then we freeze that perception pipeline. From then on, finding the button is the same geometry every time, with no language model in it. Claude still reads your sentence and picks the motion.</p>
 <figure class="wide" id="agentfig">
 <div class="steps plain"><button aria-pressed="true">First pass</button><button aria-pressed="false">Every pass after</button></div>
@@ -179,7 +173,7 @@
 <figcaption>Real outputs from one capture. The numbers are the order the steps run in.</figcaption>
 </figure>
 <section class="split "><div class="tx">
-<h4>Which Button?</h4>
+<h4>Which button?</h4>
 <p>The panel has two buttons, so how does it know which one to press? On the first pass the robot is already standing close to the wall, and only the lower button is in its camera image. The agent looked at that image and reasoned that there was just one button, so that had to be the one to press. If both were in view, we could ask for the “up” or “down” button, and it would pick the higher or lower one.</p>
 </div><div class="fg">
 <figure class="two" id="which"><div class="vid"><img src="assets/img/two_buttons.jpg" alt="The elevator panel with two round buttons, one above the other." loading="lazy"><span class="corner">what we see: two buttons</span></div><div class="vid"><img src="assets/img/one_button.jpg" alt="The robot's head camera image: only the lower button is visible, at the top edge." loading="lazy"><span class="corner">what the robot sees: one</span></div></figure>
@@ -193,7 +187,7 @@
 </div></section>
 
 <section class="split "><div class="tx">
-<h4>Forward Kinematics</h4>
+<h4>Forward kinematics</h4>
 <p>Before we can fix the miss, we have to measure it. So where exactly is the fingertip? We only know the joint angles. Each of the seven arm joints rotates about an axis, so we can write each one as a twist and multiply the exponentials with our handy forward kinematics product of exponentials equation, just like we did (many times) in class. Here <span data-m="\hat\xi_i"></span> is the twist of joint <span data-m="i"></span>, <span data-m="\theta_i"></span> is its angle, and <span data-m="g_{st}(0)"></span> is where the fingertip sits when every angle is zero.</p>
 <dl class="fns"><div><dt>ArmChain.tip_pos()</dt><dd>ours: forward kinematics, joint angles to fingertip position</dd></div><div><dt>ArmChain.tip_pos_jac()</dt><dd>ours: the fingertip position and its Jacobian</dd></div></dl>
 </div><div class="fg">
@@ -202,7 +196,7 @@
 </div></section>
 
 <section class="split "><div class="tx">
-<h4>Inverse Kinematics</h4>
+<h4>Inverse kinematics</h4>
 <p>So after that, we now know the miss. We could just move the hand at the last moment, but then the arm would jump. Instead we spread the correction over the whole reach with a smooth weight, and solve for the seven joint angles at every frame.</p>
 </div><div class="fg">
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_blend.mp4" poster="assets/video/math_blend.jpg" muted loop playsinline aria-label="The generated reach misses the target by 107 mm. A smooth weight bends the whole path onto it."></video><figcaption>A motion that ran on the real robot. It misses by 107 mm before IK and by under 0.01 mm after, on paper (in simulation). However, reality isn’t so kind (which we’ll talk about later).</figcaption></figure>
@@ -217,7 +211,7 @@
 </div></section>
 
 <section class="split "><div class="tx">
-<h4>Where to Stand</h4>
+<h4>Where to stand</h4>
 <p>Can the arm even reach the button from where the robot is standing? This mattered a lot: in six of our initial elevator runs, the planner refused to move because the button was out of reach. So we put a grid on the wall and solved the IK at every square. The color is the manipulability from class, <span data-m="w = \sqrt{\det(JJ^\top)}"></span>, which is zero at a singularity.</p>
 </div><div class="fg">
 <figure class="wide" id="wall"><div class="three"><span class="hint">point at the wall</span></div><p class="key"></p><p class="what" aria-live="off"></p>
@@ -225,8 +219,8 @@
 </div></section>
 
 <section class="split "><div class="tx">
-<h3 id="control" data-miss="75" data-what="simulation, open loop">Control and Actuation</h3>
-<p>On paper our plan now lands on the button. On the robot it does not. SONIC, the controller that keeps the G1 balanced, follows joint angles but never checks where the hand ends up.</p>
+<h3 id="control" data-miss="75" data-what="simulation, open loop">Moving the real arm</h3>
+<p>On paper our plan now lands on the button, but when we ran it on the robot it still missed. That is because SONIC, the controller that keeps the G1 balanced, follows joint angles and never checks where the hand ends up.</p>
 </div><div class="fg">
 <figure class="wide" id="run"><div class="three"><span class="hint">drag to turn</span></div>
 <svg class="err chart" viewBox="0 0 800 150" role="img" aria-label="Fingertip error over time"></svg><div class="ctl"><button class="btn play">Pause</button><span class="foot">Drag along the chart to scrub.</span></div>
@@ -234,7 +228,7 @@
 </div></section>
 
 <section class="split "><div class="tx">
-<h4>Why the Hand Sags</h4>
+<h4>Why the hand sags</h4>
 <p>Why would the hand miss if every joint is following its angle? To understand this, we simplified the system using things we were (kind of) familiar with from class. SONIC is a neural network, but the motors under it still run PD control. So we pretend each joint is just a PD controller that also cancels the gravity it knows about:</p><div class="eq" data-tex="\tau = K_p(\theta_d - \theta) - K_d\,\dot\theta + N(\theta)"></div><p>Now, if we were to say the hand is heavier than the model thinks, with an extra weight <span data-m="F"></span>, then once the arm stops moving, only the <span data-m="K_p"></span> term is left to hold that weight up, so there has to be some error left over, <span data-m="e = \theta_d - \theta"></span>:</p><div class="eq" data-tex="K_p\,e = -J^\top F"></div><p>To check this, we simulated just the arm in MuJoCo. For 1 kg the formula says 167 mm of sag, and the simulation gives 170 mm. They are not exactly equal because the formula uses the Jacobian at the planned pose, and the arm has moved away from it by then.</p>
 <p>A PD controller has no integral term, so waiting does not fix this. Our camera check works like one: it keeps adding the hand error to the plan until the hand gets there. The real controller does better than our simple model, but it still sags. In our full robot simulation with 1 kg added to each hand, the hand missed by 7.5 cm on average without the servo and 1.7 cm with it, over six runs each.</p>
 </div><div class="fg">
@@ -245,7 +239,7 @@
 </div></section>
 
 <section class="split servo"><div class="tx">
-<h4 id="servo">Visual Servoing</h4>
+<h4 id="servo">Visual servoing</h4>
 <p>The robot stops 6 cm before the button on purpose. The head camera finds the fingertip and the button in the same image, and we shift the rest of the motion by 60% of the difference, up to three times.</p>
 <p>Why not 100%? The arm does not respond evenly. In one test we asked for 1.6 cm and it moved 9 cm.</p>
 <dl class="fns"><div><dt>fingertip()</dt><dd>ours: finds the fingertip in the depth image</dd></div><div><dt>camera_error()</dt><dd>ours: fingertip minus button, measured in the same image</dd></div><div><dt>plan_correction()</dt><dd>ours: turns that error into joint angle changes using the Jacobian</dd></div></dl>
@@ -262,11 +256,11 @@
 </div><div>
 <figure><div><svg class="chart" id="bars" viewBox="0 0 760 236" role="img" aria-label="Successful presses out of 70: 0 with no corrections, 26 after measuring again, 48 after also correcting the hand"></svg></div>
 <figcaption>Successful presses out of 70 in simulation. We added the two corrections after seeing the first result.</figcaption></figure>
-<h4>Which Way to Walk?</h4>
+<h4>Which way to walk?</h4>
 <p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet.</p>
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
-<h3 id="robot">On the Real Robot</h3>
+<h3 id="robot">On the real robot</h3>
 <p>Short on time? Our <a href="assets/video/project.mp4">90 second video</a> goes over why we did this and shows it working.</p>
 <div class="reals">
 <figure><h4>1. Just the press</h4><div class="vid"><video data-auto preload="none" src="assets/video/press.mp4" poster="assets/video/press.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed, uncut</span></div><figcaption>One press from start to finish.</figcaption></figure>
@@ -278,27 +272,27 @@
 </tbody></table></div>
 <figcaption>Click a step to jump to it.</figcaption></figure>
 </div>
-<h3 id="suite">Success Rate by Task</h3>
+<h3 id="suite">Success rate by task</h3>
 <p>The elevator was our main task, but we ran the robot on others too. These are all in simulation, where we can repeat each test more often than the real motors allow.</p>
 <div class="suite"><div><h4>Press and touch</h4><div class="r"><span>Press the button, standing</span><span class="b" aria-hidden="true"><i style="width:86%"></i></span><b>60 / 70</b></div><div class="r"><span>Walk up and press the button</span><span class="b" aria-hidden="true"><i style="width:69%"></i></span><b>48 / 70</b></div><div class="r"><span>“Press the elevator button,” typed, from 1.5 m or more away&nbsp;<sup>1</sup></span><span class="b" aria-hidden="true"><i style="width:90%"></i></span><b>9 / 10</b></div><div class="r"><span>Touch a box, standing</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk, then touch a box</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>4 / 6</b></div></div><div><h4>Pick and place</h4><div class="r"><span>Pick a cube off a table with closing fingers</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>9 / 9</b></div><div class="r"><span>Pick the cube and drop it in a basket</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>6 / 9</b></div><div class="r"><span>Walk to a side table and pick&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:44%"></i></span><b>4 / 9</b></div><div class="r"><span>Crouch and pick a ball off a low stand&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:17%"></i></span><b>1 / 6</b></div><div class="r"><span>Sort three cubes into three bins (cubes sorted)</span><span class="b" aria-hidden="true"><i style="width:11%"></i></span><b>1 / 9</b></div></div><div><h4>Whole-body motions, no fall&nbsp;<sup>3</sup></h4><div class="r"><span>Dance</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>12 / 12</b></div><div class="r"><span>Kick</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Lunge</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Hop on one leg</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk and turn</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Squat</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>3 / 3</b></div></div></div>
 <div class="cols">
 <p class="foot">The simulator gives the object positions, so this tests planning and control, not perception. Cube picks use the simulator’s three-finger hands, not our Inspire hands. <sup>1</sup> With the agent’s answer saved beforehand. <sup>2</sup> Here the object is attached to the palm once the hand is close enough, so this tests the reach and not the grip. <sup>3</sup> Example motions that come with SONIC. The agent picks one by name.</p>
 <p>What goes wrong? For the basket, all three misses had the cube in the left hand and the basket on the right, where that arm cannot reach. For the ball, the hand did not get close enough during the crouch in five of six tries. In two of the three sorting runs, the held cube got stuck on the rim of the bin next to it.</p>
 </div>
-<h4>Other Tasks</h4>
+<h4>Other tasks</h4>
 <figure id="sims"><div class="car" tabindex="0" aria-label="Simulation videos"></div><div class="carctl"><span class="what">All in simulation.</span><button class="prev" aria-label="Previous">←</button><button class="next" aria-label="Next">→</button></div></figure>
 
 <h2 id="next" data-miss="27" data-what="with our servo"><span class="no">5</span>Conclusion</h2>
-<h3 id="met">Did It Meet Our Criteria?</h3>
-<p>Mostly. The last centimeter is still the hard part.</p>
+<h3 id="met">Did it meet our criteria?</h3>
+<p>Mostly, although the last centimeter is still hard.</p>
 <table class="prop c3t"><thead><tr><th>It had to</th><th>What happened</th><th></th></tr></thead><tbody>
 <tr><td>Land on the button</td><td>7 out of 10 presses worked on the real elevator. In simulation the median miss is 2.7 cm, which is still more than the 1.5 cm we wanted.</td><td class="ok">Met 7 of 10 times</td></tr>
 <tr><td>Find it without markers</td><td>It only uses the head camera. 19 measurements of the same button agree to 9 mm.</td><td class="ok">Met</td></tr>
-<tr><td>Work from a sentence</td><td>You type it, and nobody drives the robot during the press. We still help with the walk after it.</td><td class="ok">Met</td></tr>
+<tr><td>Work from a sentence</td><td>The press runs from the typed sentence alone. We still help with the walk after it.</td><td class="ok">Met</td></tr>
 <tr><td>Stay standing</td><td>No falls when playing DreamControl trajectories, on the real robot and in simulation.</td><td class="ok">Met</td></tr>
 <tr><td>Stop if unsure</td><td>It refused six of our first elevator runs because the button was out of reach.</td><td class="ok">Met</td></tr>
 </tbody></table>
-<h3 id="prop">What We Proposed</h3>
+<h3 id="prop">What we proposed</h3>
 <p>Here is how that compares to the main goals in our proposal, and whether we did each one in simulation or on the real robot.</p>
 <table class="prop" id="proposal"><thead><tr><th>We proposed to</th><th>What happened</th><th>Where</th><th></th></tr></thead><tbody>
 <tr><td>Set up the simulator and track DreamControl motions with SONIC</td><td>SONIC followed all 14 of their clips without falling and without any retraining, with 22 mm of average joint position error. We never tested sitting, which was also on our list.</td><td>Simulation</td><td class="ok">Done</td></tr>
@@ -317,22 +311,22 @@
 <p>Most robot arms, at least in this class, are bolted to a table. Ours is bolted to a 35 kg body balancing on two feet, and that made every step above harder.</p>
 
 <div class="hwg">
-<section class="hw"><div><h4>The Base Moves</h4><p>Balancing while placing a hand precisely is still an open research problem. The stock G1 controller shakes the hand at about 5 m/s² just stepping in place <a class="cite" href="#r4">[4]</a>.</p></div>
+<section class="hw"><div><h4>The base moves</h4><p>Keeping your balance while placing a hand precisely is still an open research problem, and the stock G1 controller shakes the hand at about 5 m/s² just stepping in place <a class="cite" href="#r4">[4]</a>.</p></div>
 <div class="vid"><video data-auto preload="none" src="assets/video/sonic_ghost.mp4" poster="assets/video/sonic_ghost.jpg" muted loop playsinline></video><p class="foot">Blue: commanded. Grey: what SONIC does (simulation).</p></div></section>
 
-<section class="hw" id="lean"><div><h4>A Fix That Only Worked in Simulation</h4><p>The hand kept landing short, and we thought we had found out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and used the camera instead. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
+<section class="hw" id="lean"><div><h4>A fix that only worked in simulation</h4><p>The hand kept landing short, and we thought we had found out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and used the camera instead. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
 <div><svg class="chart" viewBox="0 0 360 300" role="img" aria-label="Ankle torque against lean"></svg><div class="ctl"><label for="leanr">lean</label><input id="leanr" type="range" min="0" max="13" step="0.1" value="6.5"></div></div></section>
 
-<section class="hw"><div><h4>The Button Leaves the Image</h4><p>The field of view of the robot (with a fixed head camera) is VERY limited. When the robot is close enough to press, the button is at the very top of the image, or outside it. Elevator panels were already known to be hard in 2010, because they are flat, the buttons are small and the light changes <a class="cite" href="#r6">[6]</a>.</p></div>
+<section class="hw"><div><h4>The button leaves the image</h4><p>The field of view of the robot (with a fixed head camera) is VERY limited. When the robot is close enough to press, the button is at the very top of the image, or outside it. Elevator panels were already known to be hard in 2010, because they are flat, the buttons are small and the light changes <a class="cite" href="#r6">[6]</a>.</p></div>
 <div><img src="assets/img/cut_off.jpg" alt="Head camera image with the panel cut off at the top edge" loading="lazy"><p class="foot">Head camera at pressing distance.</p></div></section>
 
-<section class="hw"><div><h4>The Finger Bends</h4><p>It is 28 cm from the wrist to the fingertip, so a small wrist error becomes a big fingertip error. When we planned a 10 mm press the finger folded, so now we plan 5 mm. SONIC was also never trained with the weight of these hands.</p></div>
+<section class="hw"><div><h4>The finger bends</h4><p>It is 28 cm from the wrist to the fingertip, so a small wrist error becomes a big fingertip error. When we planned a 10 mm press the finger folded, so now we plan 5 mm. SONIC was also never trained with the weight of these hands.</p></div>
 <div><div class="vid"><video data-auto preload="none" src="assets/video/finger.mp4" poster="assets/video/finger.jpg" muted loop playsinline></video></div></div></section>
 </div>
 </div></div>
 <main>
-<h3 id="hacks">Flaws and Hacks</h3>
-<p>Some parts still depend on us. This is what they are, and what we would do with more time.</p>
+<h3 id="hacks">Flaws and hacks</h3>
+<p>Some parts of this still depend on us, so here is what they are and what we would do about them with more time.</p>
 <table class="why hack"><thead><tr><th>Right now</th><th>With more time</th></tr></thead><tbody>
 <tr><td>We tell it how far the elevator is and which door opened</td><td>have it see the open door and measure the distance itself</td></tr>
 <tr><td>The arm sags, and the camera checks only patch it</td><td>retrain SONIC with the weight of these hands</td></tr>
@@ -343,7 +337,6 @@
 <h2 id="team" data-miss="27" data-what="with our servo"><span class="no">6</span>Team</h2>
 <div class="crew"><figure><img src="assets/img/team.jpg" alt="Two team members with the robot at the elevator" loading="lazy"></figure>
 <div><div class="who">
-<!-- TEAM: for each person add <p>short bio</p> and <p>main contributions</p> under the name. -->
 <div><h4>Shamak Gowda</h4></div>
 <div><h4>Raj Saravanan</h4></div>
 <div><h4>Justin Stoica</h4></div>
@@ -351,7 +344,7 @@
 <p>We thank <b>Dvij Kalaria</b>, first author of DreamControl <a class="cite" href="#r2">[2]</a>, for advising us. We also thank <b>Claude</b> for helping us make the animations on this page.</p></div></div>
 
 <div class="cols pair ends"><div>
-<h2 id="materials"><span class="no">7</span>Additional Materials</h2>
+<h2 id="materials"><span class="no">7</span>Additional materials</h2>
 <dl class="matl">
 <div><dt>Code and scripts</dt><dd><a href="https://github.com/RSSarav/agentic_humanoids">our GitHub repo</a>: perception, IK, servo, re-grounding, launch scripts and tests</dd></div>
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>

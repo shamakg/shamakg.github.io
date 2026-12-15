@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=185bfc70';
-import { replay } from './arm.js?v=185bfc70';
-import { exponentials, wall, sag } from './course.js?v=185bfc70';
-import { system } from './system.js?v=185bfc70';
+import { hero, perception } from './elevator.js?v=17f5d012';
+import { replay } from './arm.js?v=17f5d012';
+import { exponentials, wall, sag } from './course.js?v=17f5d012';
+import { system } from './system.js?v=17f5d012';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

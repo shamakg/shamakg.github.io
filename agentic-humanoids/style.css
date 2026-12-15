@@ -313,3 +313,4 @@ nav { top: 40px; font-size: 14px; line-height: 1.5; } @media (max-height: 860px)
 .relay .say u { text-decoration: none; } .relay .say i { font-style: normal; color: #4a5057; }
 #bars .lab { font-size: 23px; fill: var(--ink); } #bars .num { font-size: 27px; } #bars .track { fill: #eef0f1; } #bars .bar { fill: #9aa2aa; } #bars .bar.hi { fill: var(--blue); }
 @media (max-width: 760px) { #bars .lab { font-size: 27px; } }
+#problem > p { max-width: 900px; }

@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=ce2b5323">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=e2c3b128">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=ce2b5323"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=e2c3b128"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -245,12 +245,11 @@
 <p>The robot stops 6 cm before the button on purpose. The head camera finds the fingertip and the button in the same image, and we shift the rest of the motion by 60% of the difference, up to three times.</p>
 <p>Why not 100%? The arm does not respond evenly. In one test we asked for 1.6 cm and it moved 9 cm.</p>
 <dl class="fns"><div><dt>fingertip()</dt><dd>ours: finds the fingertip in the depth image</dd></div><div><dt>camera_error()</dt><dd>ours: fingertip minus button, measured in the same image</dd></div><div><dt>plan_correction()</dt><dd>ours: turns that error into joint angle changes using the Jacobian</dd></div></dl>
-</div><div class="fg one">
+</div><div class="fg">
+<div class="vid"><video data-auto preload="none" src="assets/video/servo.mp4" poster="assets/video/servo.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed</span></div>
 <figure class="manim"><video data-auto preload="none" src="assets/video/math_servo.mp4" poster="assets/video/math_servo.jpg" muted loop playsinline aria-label="A camera mounting error shifts both measurements equally and cancels. The error then shrinks with every check."></video><figcaption>Both points come from the same camera, so an error b in how it is mounted cancels out.</figcaption></figure>
 
 </div></section>
-<p id="takes">We tuned this in the lab first, by having the robot point at an AprilTag on a box.</p>
-<div class="takes"><figure><div class="vid"><video data-auto preload="none" src="assets/video/box1.mp4" poster="assets/video/box1.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 1"></video><span class="corner">real robot, 1× speed</span><span class="say" aria-hidden="true"></span></div><figcaption>Take 1</figcaption></figure><figure><div class="vid"><video data-auto preload="none" src="assets/video/box2.mp4" poster="assets/video/box2.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 2"></video><span class="corner">real robot, 1× speed</span><span class="say" aria-hidden="true"></span></div><figcaption>Take 2</figcaption></figure><figure class="best"><div class="vid"><video data-auto preload="none" src="assets/video/box3.mp4" poster="assets/video/box3.jpg" muted loop playsinline aria-label="The robot points at an AprilTag on a box, take 3"></video><span class="corner">real robot, 1× speed</span><span class="say" aria-hidden="true"></span></div><figcaption><b>Take 3, our best one</b></figcaption></figure></div>
 
 <div class="cols pair"><div>
 <h4 data-miss="27" data-what="with our servo">Re-grounding</h4>
@@ -353,7 +352,7 @@
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>
 <div><dt>CAD</dt><dd>none, we did not design any hardware</dd></div>
 <div><dt>Data sheets</dt><dd><a href="https://www.unitree.com/g1">Unitree G1</a>, <a href="https://www.realsenseai.com/products/depth-camera-d435i/">RealSense D435i</a>, <a href="https://en.inspire-robots.com/product/rh56bfx/">Inspire RH56</a></dd></div>
-<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/box3.mp4">visual servoing</a></dd></div>
+<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
 <div><dt>Models we used</dt><dd><a href="https://github.com/genrobo/DreamControl">DreamControl</a>, <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC</a></dd></div>
 </dl>
 </div><div>

@@ -1,5 +1,5 @@
 // The recorded robot run next to its plan.
-import { THREE, G1, View, loadModel, line, ball, frameAt, COL } from './g1.js?v=ce2b5323';
+import { THREE, G1, View, loadModel, line, ball, frameAt, COL } from './g1.js?v=e2c3b128';
 
 const motions = () => fetch('assets/data/motions.json').then(r => r.json());
 

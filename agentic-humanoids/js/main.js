@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=66d5d502';
-import { replay } from './arm.js?v=66d5d502';
-import { exponentials, wall, sag } from './course.js?v=66d5d502';
-import { system } from './system.js?v=66d5d502';
+import { hero, perception } from './elevator.js?v=8cc7e9bd';
+import { replay } from './arm.js?v=8cc7e9bd';
+import { exponentials, wall, sag } from './course.js?v=8cc7e9bd';
+import { system } from './system.js?v=8cc7e9bd';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,7 +40,7 @@ fetch('assets/data/press_track.json').then(r => r.json()).then(K => {
     bs.forEach((b, j) => b.lastChild.style.transform = `scaleX(${j < i ? 1 : j > i ? 0 : (t - P[i][0]) / (P[i][1] - P[i][0])})`);
     const s = out((t - 0.3) / 0.7); // the ring closes in on the button
     set(btn, { cx: bx, cy: by, r: 190 - 162 * s, opacity: cl((t - 0.2) / 0.2) }); btn.classList.toggle('hit', t > 9.6 && t < 12.9);
-    const d = out((t - 0.7) / 0.5), hx = 222, hy = 402; set(sight, { x1: hx, y1: hy, x2: hx + (bx - hx) * d, y2: hy + (by - hy) * d, opacity: t < 0.7 ? 0 : 1 - cl((t - 1.7) / 0.4) });
+    const d = out((t - 0.7) / 0.5), hx = 213, hy = 368; set(sight, { x1: hx, y1: hy, x2: hx + (bx - hx) * d, y2: hy + (by - hy) * d, opacity: t < 0.7 ? 0 : 1 - cl((t - 1.7) / 0.4) });
     const a = 46, pts = []; for (let j = a; j <= Math.min(f, 135); j += 2) pts.push(`${K.tip[j][0] + bx - K.button[j][0]},${K.tip[j][1] + by - K.button[j][1]}`);
     set(trail, { points: pts.join(' '), opacity: 1 - cl((t - 5) / 0.8) });
     const on = t > 1.5; set(tip, { cx: tx, cy: ty, r: on ? 8 : 0 });

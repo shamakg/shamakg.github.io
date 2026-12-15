@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=66d5d502">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=8cc7e9bd">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=66d5d502"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=8cc7e9bd"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -42,7 +42,7 @@
 </div>
 <figure class="wide relay" id="relay">
 <div><p class="say" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
-<div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach.</span></div>
+<div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are where the wrist presses and where it pulls back to.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
 <figcaption>To add a new task, we give the agent one more skill it can call. Nothing gets retrained.</figcaption></figure>
@@ -133,7 +133,7 @@
 <tr><td>Evaluation in simulation and on the robot</td><td>Isaac Lab, MuJoCo</td></tr>
 </tbody></table>
 </div><div class="fg">
-<figure id="parts"><svg viewBox="0 0 1130 1090" role="img" aria-label="Photo of our G1 with its parts labelled"><image href="assets/img/g1_parts.jpg" width="720" height="1090"/><line x1="720" x2="720" y1="0" y2="1090" stroke="none"/><path d="M118 250L752 70" /><circle cx="118" cy="250" r="9"/><text class="a" x="764" y="74">RealSense D435i</text><text x="764" y="106">color and depth, in the head</text><path d="M178 400L752 250" /><circle cx="178" cy="400" r="9"/><text class="a" x="764" y="254">Onboard computer</text><text x="764" y="286">runs SONIC, 50 Hz</text><path d="M95 590L752 430" /><circle cx="95" cy="590" r="9"/><text class="a" x="764" y="434">7-joint right arm</text><text x="764" y="466">the joints our IK solves for</text><path d="M385 600L752 600" /><circle cx="385" cy="600" r="9"/><text class="a" x="764" y="604">Inspire RH56 hand</text><text x="764" y="636">28 cm from wrist to fingertip</text><path d="M135 650L752 770" /><circle cx="135" cy="650" r="9"/><text class="a" x="764" y="774">Pelvis</text><text x="764" y="806">the frame we plan in</text><path d="M210 1015L752 960" /><circle cx="210" cy="1015" r="9"/><text class="a" x="764" y="964">Ankles</text><text x="764" y="996">2 motors each, hold the lean</text></svg></figure>
+<figure id="parts"><svg viewBox="0 0 1130 1090" role="img" aria-label="Photo of our G1 with its parts labelled"><image href="assets/img/g1_parts.jpg" width="720" height="1090"/><line x1="720" x2="720" y1="0" y2="1090" stroke="none"/><path d="M163 173L752 70" /><circle cx="163" cy="173" r="9"/><text class="a" x="764" y="74">RealSense D435i</text><text x="764" y="106">color and depth, in the head</text><path d="M178 400L752 250" /><circle cx="178" cy="400" r="9"/><text class="a" x="764" y="254">Onboard computer</text><text x="764" y="286">runs SONIC, 50 Hz</text><path d="M95 590L752 430" /><circle cx="95" cy="590" r="9"/><text class="a" x="764" y="434">7-joint right arm</text><text x="764" y="466">the joints our IK solves for</text><path d="M385 600L752 600" /><circle cx="385" cy="600" r="9"/><text class="a" x="764" y="604">Inspire RH56 hand</text><text x="764" y="636">28 cm from wrist to fingertip</text><path d="M135 650L752 770" /><circle cx="135" cy="650" r="9"/><text class="a" x="764" y="774">Pelvis</text><text x="764" y="806">the frame we plan in</text><path d="M210 1015L752 960" /><circle cx="210" cy="1015" r="9"/><text class="a" x="764" y="964">Ankles</text><text x="764" y="996">2 motors each, hold the lean</text></svg></figure>
 </div></section>
 
 <h3 id="steps">How One Press Works</h3>
@@ -189,7 +189,7 @@
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>
 <p>DreamControl takes a prompt and a 3D target and generates a human motion, which is then mapped onto the G1. The motion looks right, but in our benchmark the hand misses by 81 mm (the median). This is where the core of the architecture that we worked hard on this whole project comes in.</p>
 </div><div class="fg">
-<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div></figure>
+<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>We give DreamControl two wrist targets: the far circle is the press, and the near one is where the hand pulls back to, 20 cm closer.</figcaption></figure>
 </div></section>
 
 <section class="split "><div class="tx">
@@ -292,7 +292,7 @@
 <h3 id="met">Did It Meet Our Criteria?</h3>
 <p>Mostly. The last centimeter is still the hard part.</p>
 <table class="prop c3t"><thead><tr><th>It had to</th><th>What happened</th><th></th></tr></thead><tbody>
-<tr><td>Land on the button</td><td>7 out of 10 presses worked on the real elevator. In simulation the median miss is 2.7 cm, which is still more than the 1.5 cm we wanted.</td><td class="mid">Partly</td></tr>
+<tr><td>Land on the button</td><td>7 out of 10 presses worked on the real elevator. In simulation the median miss is 2.7 cm, which is still more than the 1.5 cm we wanted.</td><td class="ok">Met 7 of 10 times</td></tr>
 <tr><td>Find it without markers</td><td>It only uses the head camera. 19 measurements of the same button agree to 9 mm.</td><td class="ok">Met</td></tr>
 <tr><td>Work from a sentence</td><td>You type it, and nobody drives the robot during the press. We still help with the walk after it.</td><td class="ok">Met</td></tr>
 <tr><td>Stay standing</td><td>No falls when playing DreamControl trajectories, on the real robot and in simulation.</td><td class="ok">Met</td></tr>

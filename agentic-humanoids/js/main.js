@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=a2a0a37a';
-import { replay } from './arm.js?v=a2a0a37a';
-import { exponentials, wall, sag } from './course.js?v=a2a0a37a';
-import { system } from './system.js?v=a2a0a37a';
+import { hero, perception } from './elevator.js?v=b91f623d';
+import { replay } from './arm.js?v=b91f623d';
+import { exponentials, wall, sag } from './course.js?v=b91f623d';
+import { system } from './system.js?v=b91f623d';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -158,7 +158,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 
 // section index: the last heading above the upper third of the window
 {
-  const as = $$('nav a'), H = $$('#top, h2[id], #suite, #proposal');
+  const as = $$('nav a'), H = as.map(a => $(a.hash));
   const upd = () => { const h = H.filter(e => e.getBoundingClientRect().top < innerHeight * 0.35).pop(); as.forEach(a => a.classList.toggle('on', !!h && a.hash === '#' + h.id)); };
   addEventListener('scroll', upd, { passive: true }); upd();
 }

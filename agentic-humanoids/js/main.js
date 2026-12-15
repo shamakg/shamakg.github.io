@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=17f5d012';
-import { replay } from './arm.js?v=17f5d012';
-import { exponentials, wall, sag } from './course.js?v=17f5d012';
-import { system } from './system.js?v=17f5d012';
+import { hero, perception } from './elevator.js?v=b8ef1a76';
+import { replay } from './arm.js?v=b8ef1a76';
+import { exponentials, wall, sag } from './course.js?v=b8ef1a76';
+import { system } from './system.js?v=b8ef1a76';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,19 +91,19 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 // agent: on the first pass Claude orders our skills, afterwards the same chain runs alone
 {
   const f = $('#agentfig'), L = ['HSV threshold', 'Convex hull', 'Circle fit', 'Least squares', 'Deprojection', 'RANSAC', 'AprilTag', 'Grounding DINO', 'SAM', 'LiDAR'], N = ['red frame', 'panel', 'button', 'wall around the button', '3D point'], IM = [1, 2, 3, 5, 6];
-  const lib = $('.lib', f), strip = $('.strip', f), foot = $('.foot2', f);
+  const lib = $('.lib', f), strip = $('.strip', f), foot = $('.foot2', f), after = $('#sysafter'); let drawn = false;
   lib.innerHTML = L.map((n, i) => `<span class="sk">${n}${i < 5 ? `<sup>${i + 1}</sup>` : ''}</span>`).join(' ');
   strip.innerHTML = N.map((n, i) => `<div><img src="assets/img/s${IM[i]}.jpg" alt="Output of step ${i + 1}: ${n}" loading="lazy"><span>${i + 1} ${n}</span></div>`).join('');
   const [b1, b2] = $$('button', f), sk = $$('.sk', f), im = $$('.strip > div', f); let tm = [];
   const at = (t, g) => tm.push(setTimeout(g, still ? 0 : t));
   const mode = first => {
-    tm.forEach(clearTimeout); tm = []; b1.setAttribute('aria-pressed', first); b2.setAttribute('aria-pressed', !first); f.classList.toggle('frozen', !first);
+    tm.forEach(clearTimeout); tm = []; b1.setAttribute('aria-pressed', first); b2.setAttribute('aria-pressed', !first); f.classList.toggle('frozen', !first); after.hidden = first;
     if (first) {
       [...sk, ...im].forEach(e => e.classList.remove('on', 'hot')); foot.textContent = 'Claude looks at one camera image and picks from our library.';
       for (let i = 0; i < 5; i++) { at(700 + i * 520, () => sk[i].classList.add('on')); at(950 + i * 520, () => im[i].classList.add('on')); }
       at(3800, () => { foot.textContent = 'The chain is saved.'; });
     } else {
-      im.forEach(e => e.classList.add('on')); foot.textContent = 'New image in, 3D point out. No model in the loop.';
+      im.forEach(e => e.classList.add('on')); foot.textContent = 'The five steps above are now fixed, and they run before the agent.'; if (!drawn) { drawn = true; system($('svg', after), $('p', after), still, seen, true); }
       const lap = () => { for (let i = 0; i < 5; i++) at(i * 130, () => im.forEach((e, j) => e.classList.toggle('hot', i === j))); at(1300, () => im.forEach(e => e.classList.remove('hot'))); at(2000, lap); };
       if (!still) lap();
     }
@@ -163,7 +163,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 }
 
 // the typed sentence, and one dot per simulated press
-when($('#relay'), () => { if (still) return; const s = $('#relay .say span'), T = s.textContent, t0 = performance.now(); const k = setInterval(() => { const n = Math.min(T.length, Math.floor((performance.now() - t0) / 65)); s.innerHTML = `<u>${T.slice(0, n)}</u><i>${T.slice(n)}</i>`; if (n >= T.length) clearInterval(k); }, 40); }, '-120px');
+when($('#relay'), () => { if (still) return; const s = $('#relay .typed span'), T = s.textContent, t0 = performance.now(); const k = setInterval(() => { const n = Math.min(T.length, Math.floor((performance.now() - t0) / 65)); s.innerHTML = `<u>${T.slice(0, n)}</u><i>${T.slice(n)}</i>`; if (n >= T.length) clearInterval(k); }, 40); }, '-120px');
 $$('#tally svg').forEach(s => {
   const n = +s.dataset.n; s.setAttribute('viewBox', '0 0 448 160');
   s.innerHTML = Array.from({ length: 70 }, (_, i) => `<circle cx="${16 + (i % 14) * 32}" cy="${16 + Math.floor(i / 14) * 32}" r="11"/>`).join('');

@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=17f5d012">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=b8ef1a76">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=17f5d012"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=b8ef1a76"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -39,7 +39,7 @@
 <p>This is the whole point of our project. Today, if you want a humanoid to do something new, you usually train a new policy for it, and then you do that all over again for the next task. But there are already pretrained models that can understand a sentence, generate human motion or keep a robot balanced, so we wondered what would happen if we trained nothing and let an agent put them together.</p>
 <p>Very few people have tried this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both of them trained their own controllers. We did not find one that only uses pretrained models.</p>
 <figure class="wide relay" id="relay">
-<div><p class="say" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
+<div><p class="typed" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
 <div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are where the wrist presses and where it pulls back to.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
@@ -92,6 +92,7 @@
 </tbody></table>
 </div></div>
 <h3 id="system">Our design</h3>
+<p>The sensing is a head camera and the joint encoders, which together give us the button in the robot’s own frame. Planning is the agent picking a skill, DreamControl making a motion for it, and our IK bending that motion onto the button. For actuation, SONIC drives the 29 motors, and while it does, the camera checks the fingertip and corrects the rest of the reach.</p>
 <figure class="wide"><div class="scroll"><svg class="chart sysw" id="sys" viewBox="-2 0 963 452" role="img" aria-label="System diagram: agent, perception, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div>
 <p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
 <figcaption>Blue frames are what we built. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>
@@ -133,7 +134,7 @@
 <h3 id="steps">One press, step by step</h3>
 <ol class="run pics">
 <li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
-<li><span class="say">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
+<li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
 <li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
 <li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
 <li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
@@ -170,6 +171,7 @@
 <p class="lib" aria-label="Our skill library"></p>
 <div class="strip"></div>
 <p class="foot2" aria-live="polite"></p>
+<div id="sysafter" hidden><div class="scroll"><svg class="chart sysw" viewBox="-2 0 963 452" role="img" aria-label="System diagram after the first pass: perception, agent, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div><p class="syscap" aria-hidden="true"></p></div>
 <figcaption>Real outputs from one capture. The numbers are the order the steps run in.</figcaption>
 </figure>
 <section class="split "><div class="tx">
@@ -272,6 +274,9 @@
 </tbody></table></div>
 <figcaption>Click a step to jump to it.</figcaption></figure>
 </div>
+<h4>3. Touching a box</h4>
+<p>We also ran it in the lab on a cardboard box. Here the target comes from AprilTags instead of our button detector, and the robot points at a tag on the box. These are three takes from start to finish. The strap above the robot is there in case it falls.</p>
+<div class="takes"><div class="vid"><video data-auto preload="none" src="assets/video/box1.mp4" poster="assets/video/box1.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 1"></video><span class="corner">real robot, 1× speed</span></div><div class="vid"><video data-auto preload="none" src="assets/video/box2.mp4" poster="assets/video/box2.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 2"></video><span class="corner">real robot, 1× speed</span></div><div class="vid"><video data-auto preload="none" src="assets/video/box3.mp4" poster="assets/video/box3.jpg" muted loop playsinline aria-label="The robot reaching for a box with tags, take 3"></video><span class="corner">real robot, 1× speed</span></div></div>
 <h3 id="suite">Success rate by task</h3>
 <p>The elevator was our main task, but we ran the robot on others too. These are all in simulation, where we can repeat each test more often than the real motors allow.</p>
 <div class="suite"><div><h4>Press and touch</h4><div class="r"><span>Press the button, standing</span><span class="b" aria-hidden="true"><i style="width:86%"></i></span><b>60 / 70</b></div><div class="r"><span>Walk up and press the button</span><span class="b" aria-hidden="true"><i style="width:69%"></i></span><b>48 / 70</b></div><div class="r"><span>“Press the elevator button,” typed, from 1.5 m or more away&nbsp;<sup>1</sup></span><span class="b" aria-hidden="true"><i style="width:90%"></i></span><b>9 / 10</b></div><div class="r"><span>Touch a box, standing</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk, then touch a box</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>4 / 6</b></div></div><div><h4>Pick and place</h4><div class="r"><span>Pick a cube off a table with closing fingers</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>9 / 9</b></div><div class="r"><span>Pick the cube and drop it in a basket</span><span class="b" aria-hidden="true"><i style="width:67%"></i></span><b>6 / 9</b></div><div class="r"><span>Walk to a side table and pick&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:44%"></i></span><b>4 / 9</b></div><div class="r"><span>Crouch and pick a ball off a low stand&nbsp;<sup>2</sup></span><span class="b" aria-hidden="true"><i style="width:17%"></i></span><b>1 / 6</b></div><div class="r"><span>Sort three cubes into three bins (cubes sorted)</span><span class="b" aria-hidden="true"><i style="width:11%"></i></span><b>1 / 9</b></div></div><div><h4>Whole-body motions, no fall&nbsp;<sup>3</sup></h4><div class="r"><span>Dance</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>12 / 12</b></div><div class="r"><span>Kick</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Lunge</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Hop on one leg</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Walk and turn</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>6 / 6</b></div><div class="r"><span>Squat</span><span class="b" aria-hidden="true"><i style="width:100%"></i></span><b>3 / 3</b></div></div></div>

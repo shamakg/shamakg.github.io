@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=6c6bf654">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=66d5d502">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=6c6bf654"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=66d5d502"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -36,13 +36,22 @@
 <h3 class="vh" id="goal">The End Goal</h3>
 <p class="lead">Can an AI agent run a humanoid robot without training anything new? We wanted to ask a humanoid robot to press an elevator button, and have it actually do it. You type “press the elevator button.” The robot finds the button with its head camera, plans a reach, checks its fingertip against the button, and presses. Nobody drives it during the press, and it was never trained on this elevator.</p>
 <h3 id="agentic">Why an Agent?</h3>
-<div class="cols c3">
+<div class="cols">
 <div><h4>The Idea</h4><p>This is the whole point of our project. Today, if you want a humanoid to do something new, you usually train a new policy for it, and then do that again for the next task. But pretrained models can already understand a sentence, generate human motion and keep a robot balanced. So what if we train nothing, and let an agent put them together?</p></div>
-<div><h4>How It Works</h4><p>Our agent, Claude, reads the sentence and picks the skill. DreamControl turns that into a human-like motion, and SONIC makes the robot follow it. To add a new task, we give the agent one more skill it can call. Nothing gets retrained.</p></div>
 <div><h4>Why It Is New</h4><p>Very few people have done this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both trained their own controllers. We did not find one that only uses pretrained models.</p></div>
 </div>
+<figure class="wide relay" id="relay">
+<div><p class="say" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
+<div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach.</span></div>
+<div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
+<div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
+<figcaption>To add a new task, we give the agent one more skill it can call. Nothing gets retrained.</figcaption></figure>
 <p class="big">Just connecting these models does not work.</p>
-<p>When we only chained them together, walking up and pressing a button worked 0 out of 70 times in simulation, because the robot stopped about 60 cm short. With the re-grounding, inverse kinematics and hand feedback we wrote, it works 48 out of 70 times. On the real robot it also has to find the button by itself. All of that is classical robotics, and it is most of this project.</p>
+<figure class="wide tally" id="tally">
+<div><h4>Only chaining the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
+<div><h4>With what we wrote</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
+<figcaption>Each dot is one simulated walk-up and press, grouped by result. Blue means it worked.</figcaption></figure>
+<p>On the real robot it also has to find the button by itself. All of that is classical robotics, and it is most of this project.</p>
 <h3 id="button">Why a Button?</h3>
 <p>An agent is only useful if the hand ends up where the agent asked. A button is a good test, because you either press it or you miss.</p>
 <div class="cols c3" id="problem" data-miss="105" data-what="other trackers">
@@ -128,15 +137,15 @@
 </div></section>
 
 <h3 id="steps">How One Press Works</h3>
-<ol class="run">
-<li><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
-<li><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
-<li><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
-<li><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
-<li><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
-<li><b>Move.</b> SONIC follows the joint angles 50 times a second and keeps the robot standing. <a href="#control">Control</a></li>
-<li><b>Look again.</b> It stops 6 cm early, compares fingertip and button, and shifts the rest of the motion. <a href="#servo">Servoing</a></li>
-<li><b>Press and go.</b> It presses, backs its hand off, then turns and walks the way we told it to.</li>
+<ol class="run pics">
+<li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
+<li><span class="say">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
+<li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
+<li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
+<li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
+<li><img src="assets/img/r_move.jpg" width="560" height="350" loading="lazy" alt="The arm lifting"><b>Move.</b> SONIC follows the joint angles 50 times a second and keeps the robot standing. <a href="#control">Control</a></li>
+<li><img src="assets/img/r_look2.jpg" width="560" height="350" loading="lazy" alt="The fingertip stopped in front of the button"><b>Look again.</b> It stops 6 cm early, compares fingertip and button, and shifts the rest of the motion. <a href="#servo">Servoing</a></li>
+<li><img src="assets/img/r_press.jpg" width="560" height="350" loading="lazy" alt="The finger pressing the button"><b>Press and go.</b> It presses, backs its hand off, then turns and walks the way we told it to.</li>
 </ol>
 <h3 id="launch">Launch Scripts and Robot Model</h3>
 <p>We did not use ROS. Our scripts talk to the G1 through Unitree’s own messages, so instead of launch files we have one shell script that runs every step in order.</p>

@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=6c6bf654';
-import { replay } from './arm.js?v=6c6bf654';
-import { exponentials, wall, sag } from './course.js?v=6c6bf654';
-import { system } from './system.js?v=6c6bf654';
+import { hero, perception } from './elevator.js?v=66d5d502';
+import { replay } from './arm.js?v=66d5d502';
+import { exponentials, wall, sag } from './course.js?v=66d5d502';
+import { system } from './system.js?v=66d5d502';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -162,3 +162,11 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
   const upd = () => { const h = H.filter(e => e.getBoundingClientRect().top < innerHeight * 0.35).pop(); as.forEach(a => a.classList.toggle('on', !!h && a.hash === '#' + h.id)); };
   addEventListener('scroll', upd, { passive: true }); upd();
 }
+
+// the typed sentence, and one dot per simulated press
+when($('#relay'), () => { if (still) return; const s = $('#relay .say span'), T = s.textContent, t0 = performance.now(); const k = setInterval(() => { const n = Math.min(T.length, Math.floor((performance.now() - t0) / 65)); s.innerHTML = `<u>${T.slice(0, n)}</u><i>${T.slice(n)}</i>`; if (n >= T.length) clearInterval(k); }, 40); }, '-120px');
+$$('#tally svg').forEach(s => {
+  const n = +s.dataset.n; s.setAttribute('viewBox', '0 0 448 160');
+  s.innerHTML = Array.from({ length: 70 }, (_, i) => `<circle cx="${16 + (i % 14) * 32}" cy="${16 + Math.floor(i / 14) * 32}" r="11"/>`).join('');
+  when(s, () => [...s.children].slice(0, n).forEach((c, i) => setTimeout(() => c.classList.add('ok'), still ? 0 : 300 + i * 28)), '-80px');
+});

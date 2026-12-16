@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=c2f35824">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=19e8a9d9">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=c2f35824"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=19e8a9d9"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -40,7 +40,7 @@
 <p>Very few people have tried this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both of them trained their own controllers. We did not find one that only uses pretrained models.</p>
 <figure class="wide relay" id="relay">
 <div><p class="typed" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
-<div><video src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are where the wrist presses and where it pulls back to.</span></div>
+<div><video src="assets/video/dc_human.mp4?v=2" poster="assets/video/dc_human.jpg?v=2" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are the two wrist targets we give it: where to press, and where to pull back to after.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
 <figcaption>So if we want a new task, we just write one more skill for the agent to call. Nothing has to be retrained.</figcaption></figure>
@@ -185,7 +185,7 @@
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>
 <p>DreamControl takes a prompt and a 3D target and generates a human motion, which is then mapped onto the G1. The motion looks right, but in our benchmark the hand misses by 81 mm (the median). This is where the core of the architecture that we worked hard on this whole project comes in.</p>
 </div><div class="fg">
-<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4" poster="assets/video/dc_human.jpg" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>We give DreamControl two wrist targets: the far circle is the press, and the near one is where the hand pulls back to, 20 cm closer.</figcaption></figure>
+<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4?v=2" poster="assets/video/dc_human.jpg?v=2" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>We give DreamControl two wrist targets: where to press, and where to pull back to after. The motion looks natural, but the wrist stops short of the press, so we fix that with IK.</figcaption></figure>
 </div></section>
 
 <section class="split "><div class="tx">

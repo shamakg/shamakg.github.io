@@ -28,7 +28,7 @@
 </div>
 <div class="phases" id="phases"></div>
 </figure>
-<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4"><b>Watch the video (1:33)</b></a><a href="#impl">How it works</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
+<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4?v=2"><b>Watch the video (1:33)</b></a><a href="#impl">How it works</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
 </div></header>
 <aside id="miss" aria-hidden="true"><svg viewBox="-80 -80 160 160"><circle class="m"/><circle class="b" r="11"/></svg><b></b><span></span></aside>
 <main>
@@ -40,7 +40,7 @@
 <p>Very few people have tried this. In 2025, one group still called fully autonomous humanoid agents a “largely unexplored challenge” <a class="cite" href="#r8">[8]</a>. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both of them trained their own controllers. We did not find one that only uses pretrained models.</p>
 <figure class="wide relay" id="relay">
 <div><p class="typed" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the skill.</span></div>
-<div><video src="assets/video/dc_human.mp4?v=2" poster="assets/video/dc_human.jpg?v=2" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would reach. The circles are the two wrist targets we give it: where to press, and where to pull back to after.</span></div>
+<div><video src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would walk up and reach. The red dot is where we asked the wrist to go.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
 <figcaption>So if we want a new task, we just write one more skill for the agent to call. Nothing has to be retrained.</figcaption></figure>
@@ -185,7 +185,7 @@
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>
 <p>DreamControl takes a prompt and a 3D target and generates a human motion, which is then mapped onto the G1. The motion looks right, but in our benchmark the hand misses by 81 mm (the median). This is where the core of the architecture that we worked hard on this whole project comes in.</p>
 </div><div class="fg">
-<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4?v=2" poster="assets/video/dc_human.jpg?v=2" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>We give DreamControl two wrist targets: where to press, and where to pull back to after. The motion looks natural, but the wrist stops short of the press, so we fix that with IK.</figcaption></figure>
+<figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>Left: an average motion from DreamControl. We tell it where to press and then where to pull back to, and the wrist ends up about 5 cm off (the median over 64 tries). Right: a motion on our robot. The circle is the target for the wrist, not the fingertip.</figcaption></figure>
 </div></section>
 
 <section class="split "><div class="tx">
@@ -263,7 +263,7 @@
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
 <h3 id="robot">On the real robot</h3>
-<p>Our <a href="assets/video/project.mp4">90 second video</a> goes over why we did this and shows it working.</p>
+<p>Our <a href="assets/video/project.mp4?v=2">90 second video</a> goes over why we did this and shows it working.</p>
 <div class="reals">
 <figure><h4>1. Just the press</h4><div class="vid"><video data-auto preload="none" src="assets/video/press.mp4" poster="assets/video/press.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed, uncut</span></div></figure>
 <figure id="demo"><h4>2. The press and the walk</h4><div class="vid"><video data-auto preload="none" src="assets/video/demo.mp4" poster="assets/video/demo.jpg" muted loop playsinline></video><span class="corner">real robot, 2× speed</span><span class="say" aria-hidden="true"></span></div>
@@ -353,7 +353,7 @@
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>
 <div><dt>CAD</dt><dd>none, we did not design any hardware</dd></div>
 <div><dt>Data sheets</dt><dd><a href="https://www.unitree.com/g1">Unitree G1</a>, <a href="https://www.realsenseai.com/products/depth-camera-d435i/">RealSense D435i</a>, <a href="https://en.inspire-robots.com/product/rh56bfx/">Inspire RH56</a></dd></div>
-<div><dt>Videos</dt><dd><a href="assets/video/project.mp4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
+<div><dt>Videos</dt><dd><a href="assets/video/project.mp4?v=2">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
 <div><dt>Models we used</dt><dd><a href="https://github.com/genrobo/DreamControl">DreamControl</a>, <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC</a></dd></div>
 </dl>
 </div><div>

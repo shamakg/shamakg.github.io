@@ -315,3 +315,5 @@ nav { top: 40px; font-size: 14px; line-height: 1.5; } @media (max-height: 860px)
 @media (max-width: 760px) { #bars .lab { font-size: 27px; } }
 #problem > p { max-width: 900px; }
 .frozen .lib { display: none; } .frozen .strip { margin-top: 16px; } #sysafter { margin-top: 22px; } #sysafter[hidden] { display: none; }
+.bloop { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 28px 40px; margin: 14px 0 10px; } .bloop figure { margin: 0; } .bloop video { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; } .bloop h4 { margin: 12px 0 4px !important; font-size: 19px !important; } .bloop p { margin: 0; }
+@media (max-width: 760px) { .bloop { grid-template-columns: minmax(0, 1fr); } }

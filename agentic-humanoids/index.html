@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=e2c3b128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=c2f35824">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=e2c3b128"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=c2f35824"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -14,7 +14,7 @@
 <a class="g" href="#des">2 Design</a><a href="#criteria">Criteria</a><a href="#system">System</a><a href="#design">Trade-offs</a><a href="#real">Real-world use</a>
 <a class="g" href="#impl">3 Implementation</a><a href="#hw">Hardware</a><a href="#steps">Step by step</a><a href="#launch">Scripts</a><a href="#see">Perception</a><a href="#agent">Agent</a><a href="#plan">Planning</a><a href="#control">Control</a>
 <a class="g" href="#results">4 Results</a><a href="#robot">Real robot</a><a href="#suite">Task suite</a>
-<a class="g" href="#next">5 Conclusion</a><a href="#prop">Proposal</a><a href="#hardware">Difficulties</a><a href="#hacks">Flaws</a>
+<a class="g" href="#next">5 Conclusion</a><a href="#prop">Proposal</a><a href="#hardware">Difficulties</a><a href="#hacks">Flaws</a><a href="#bloopers">Bloopers</a>
 <a class="g" href="#team">6 Team</a>
 <a class="g" href="#materials">7 Materials</a>
 </nav>
@@ -335,7 +335,8 @@
 <tr><td>It starts close to the panel</td><td>walk up to it first, which works 48 out of 70 times in simulation</td></tr>
 <tr><td>It looks for a red-brown panel, and we only tested one elevator</td><td>let the agent pick the skills again for each new panel</td></tr>
 </tbody></table>
-
+<h3 id="bloopers">Bloopers</h3>
+<div class="bloop"><figure><div class="vid"><video data-auto preload="none" src="assets/video/blooper_hands.mp4" poster="assets/video/blooper_hands.jpg" muted loop playsinline aria-label="The robot reaches for a red object with a bare wrist and stops just short"></video><span class="corner">real robot, 1× speed</span></div><h4>Before we had hands</h4><p>We asked it to touch the red-orange thing on the table. It reached all the way out, and stopped just short, because there was no hand on the end of the arm. Oh yeah, we had to add hands.</p></figure><figure><div class="vid"><video data-auto preload="none" src="assets/video/blooper_box.mp4" poster="assets/video/blooper_box.jpg" muted loop playsinline aria-label="The robot stands still in front of a cardboard box"></video><span class="corner">real robot, 1× speed</span></div><h4>Picking up a box, 12:47 am</h4><p>We asked it to pick up this box. It just stood there.</p></figure></div>
 <h2 id="team" data-miss="27" data-what="with our servo"><span class="no">6</span>Team</h2>
 <div class="crew"><figure><img src="assets/img/team.jpg" alt="Two team members with the robot at the elevator" loading="lazy"></figure>
 <div><div class="who">

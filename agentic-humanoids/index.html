@@ -4,21 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=19e8a9d9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=7469b989">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=19e8a9d9"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=7469b989"></script>
 </head>
 <body>
 <nav aria-label="Sections">
 <a class="g" href="#intro">1 Introduction</a><a href="#agentic">Why an agent</a><a href="#button">Why a button</a><a href="#ambition">Ambition</a>
 <a class="g" href="#des">2 Design</a><a href="#criteria">Criteria</a><a href="#system">System</a><a href="#design">Trade-offs</a><a href="#real">Real-world use</a>
-<a class="g" href="#impl">3 Implementation</a><a href="#hw">Hardware</a><a href="#steps">Step by step</a><a href="#launch">Scripts</a><a href="#see">Perception</a><a href="#agent">Agent</a><a href="#plan">Planning</a><a href="#control">Control</a>
+<a class="g" href="#impl">3 Implementation</a><a href="#hw">Hardware</a><a href="#steps">Step by step</a><a href="#launch">Scripts</a><a href="#see">Perception</a><a href="#agent">LLM agent</a><a href="#plan">Planning</a><a href="#control">Control</a>
 <a class="g" href="#results">4 Results</a><a href="#robot">Real robot</a><a href="#suite">Task suite</a>
 <a class="g" href="#next">5 Conclusion</a><a href="#prop">Proposal</a><a href="#hardware">Difficulties</a><a href="#hacks">Flaws</a><a href="#bloopers">Bloopers</a>
 <a class="g" href="#team">6 Team</a>
 <a class="g" href="#materials">7 Materials</a>
 </nav>
-<header class="ink" id="top"><div class="in">
+<header class="ink" id="top"><div class="give">
 <h1>Agentic Humanoids</h1>
 <p class="sub">Wouldn’t it be cool to have a humanoid robot that presses the elevator button when you ask?</p>
 <figure>
@@ -134,7 +134,7 @@
 <h3 id="steps">One press, step by step</h3>
 <ol class="run pics">
 <li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
-<li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">Agent</a></li>
+<li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude picks the motion that fits it. <a href="#agent">LLM agent</a></li>
 <li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
 <li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
 <li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
@@ -164,7 +164,14 @@
 <figcaption>The same button measured from different standing spots. 19 captures agree to 9 mm (one standard deviation). In 4, the panel was cut off and the detector picked a circle on the poster beside it, so now a circle inside the panel always wins.</figcaption></figure>
 </div></div>
 
-<h3 id="agent">What the agent does</h3>
+<h3 id="agent">What the LLM does</h3>
+<p>The LLM in our agent is Claude, and it has two jobs. The first is to figure out how to find the button, and it only does that once. The second is to turn what you type into a plan, and it does that for every command.</p>
+<table class="why llmt"><thead><tr><th>When</th><th>What we give it</th><th>What it decides</th></tr></thead><tbody>
+<tr><td>The first time it sees a scene</td><td>one camera image and our library of perception skills</td><td>which perception skills to use, and in what order</td></tr>
+<tr><td>Every command</td><td>your sentence, the motion skills, our rules, and a list of the objects the camera found</td><td>which motion skills to run, on which object, and in what order</td></tr>
+</tbody></table>
+<p>It never gives us a coordinate, a joint angle or a motor command. Those all come from the geometry and control below. So Claude can pick the wrong skill, but it cannot send the hand to a point it made up.</p>
+<h4>The first time: finding the button</h4>
 <p>We built each perception step as its own skill, and then we let Claude figure out how to combine them. The first time the robot sees the scene, Claude looks at the camera image and decides which skills to use and in what order. Then we freeze that perception pipeline, so from then on, finding the button is the same geometry every time, with no language model in it. Claude still reads your sentence and picks the motion.</p>
 <figure class="wide" id="agentfig">
 <div class="steps plain"><button aria-pressed="true">First pass</button><button aria-pressed="false">Every pass after</button></div>
@@ -180,6 +187,16 @@
 </div><div class="fg">
 <figure class="two" id="which"><div class="vid"><img src="assets/img/two_buttons.jpg" alt="The elevator panel with two round buttons, one above the other." loading="lazy"><span class="corner">what we see: two buttons</span></div><div class="vid"><img src="assets/img/one_button.jpg" alt="The robot's head camera image: only the lower button is visible, at the top edge." loading="lazy"><span class="corner">what the robot sees: one</span></div></figure>
 </div></section>
+
+<h4 id="given">Every command: what goes in and what comes out</h4>
+<p>Claude does not see the camera image here. It gets a short description of the scene in text, and it can only answer by filling in a plan that our code can read. Click a command to see what Claude got and what it answered.</p>
+<figure class="wide" id="llm">
+<div class="steps plain"></div>
+<div class="io"><div class="give"></div><div class="out" aria-live="polite"></div></div>
+<figcaption>Real logged answers. The skill descriptions and rules are copied from our prompt, and we left out the skills that had nothing to do with the command. On the real robot, our code swaps “elevator button” for “box” before Claude reads it, because we reused the object name from our box tests.</figcaption>
+</figure>
+<p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try. If we cannot reach Claude at all, a simple keyword matcher picks the skill instead (this happened on some of our runs).</p>
+<p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m). It does not measure that itself, and neither does Claude (more on this in <a href="#walkway">Which way to walk?</a>).</p>
 
 <section class="split "><div class="tx">
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>
@@ -266,8 +283,8 @@
 </div><div>
 <figure><div><svg class="chart" id="bars" viewBox="0 0 760 236" role="img" aria-label="Successful presses out of 70: 0 with no corrections, 26 after measuring again, 48 after also correcting the hand"></svg></div>
 <figcaption>Successful presses out of 70 in simulation. We added the two corrections after seeing the first result.</figcaption></figure>
-<h4>Which way to walk?</h4>
-<p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet.</p>
+<h4 id="walkway">Which way to walk?</h4>
+<p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator (meters forward and meters to the side) and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet.</p>
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
 <h3 id="robot">On the real robot</h3>

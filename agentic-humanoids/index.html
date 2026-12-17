@@ -70,7 +70,7 @@
 </tbody></table>
 <p>It never gives us a coordinate, a joint angle or a motor command. Those all come from the geometry and control below. So Claude can pick the wrong skill, but it cannot send the hand to a point it made up.</p>
 <h4>The first time: finding the button</h4>
-<p>We built each perception step as its own skill, and then we let Claude figure out how to combine them. Then we freeze that perception pipeline, so from then on, finding the button is the same geometry every time, with no language model in it.</p>
+<p>We built each perception step as its own skill, and then we let Claude figure out how to combine them. If the pipeline it came up with wasn’t good enough, we added more skills for it to use (like the circle detection for the button). Once it worked, we froze that perception pipeline, so from then on, finding the button is the same geometry every time, with no language model in it.</p>
 <figure class="wide" id="agentfig">
 <div class="steps plain"><button aria-pressed="true">First pass</button><button aria-pressed="false">Every pass after</button></div>
 <p class="lib" aria-label="Our skill library"></p>

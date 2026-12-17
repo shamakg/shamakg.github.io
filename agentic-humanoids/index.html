@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=7469b989">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=14581d4a">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=7469b989"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=14581d4a"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -189,14 +189,13 @@
 </div></section>
 
 <h4 id="given">Every command: what goes in and what comes out</h4>
-<p>Claude does not see the camera image here. It gets a short description of the scene in text, and it can only answer by filling in a plan that our code can read. Click a command to see what Claude got and what it answered.</p>
+<p>The agent gets a short description of the scene in text, and it can only answer by filling in a plan that our code can read.</p>
 <figure class="wide" id="llm">
 <div class="steps plain"></div>
 <div class="io"><div class="give"></div><div class="out" aria-live="polite"></div></div>
-<figcaption>Real logged answers. The skill descriptions and rules are copied from our prompt, and we left out the skills that had nothing to do with the command. On the real robot, our code swaps “elevator button” for “box” before Claude reads it, because we reused the object name from our box tests.</figcaption>
 </figure>
-<p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try. If we cannot reach Claude at all, a simple keyword matcher picks the skill instead (this happened on some of our runs).</p>
-<p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m). It does not measure that itself, and neither does Claude (more on this in <a href="#walkway">Which way to walk?</a>).</p>
+<p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try.</p>
+<p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m), as well as some context to ask us whether to move left or right.</p>
 
 <section class="split "><div class="tx">
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>

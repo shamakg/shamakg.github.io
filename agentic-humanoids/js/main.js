@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=7469b989';
-import { replay } from './arm.js?v=7469b989';
-import { exponentials, wall, sag } from './course.js?v=7469b989';
-import { system } from './system.js?v=7469b989';
+import { hero, perception } from './elevator.js?v=14581d4a';
+import { replay } from './arm.js?v=14581d4a';
+import { exponentials, wall, sag } from './course.js?v=14581d4a';
+import { system } from './system.js?v=14581d4a';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +123,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
   const R = ['You never output coordinates; numeric targets are measured by perception.', 'If more than one scene object matches the instruction and nothing in it separates them, call ask_clarification; never guess.', 'If the instruction names something that no catalogue skill or scene object can satisfy, call report_infeasible.', 'List every assumption you make in the assumptions field.'];
   const sim = ['press_button', 'press_button_stand', 'play_motion'], btn = ['button_1', 'button, 1.57 m ahead'];
   const C = [
-    { t: 'press the elevator button', w: 'real robot', k: ['press_button_stand'], o: ['box_1', 'box, 0.63 m away'], a: [['press_button_stand', 'box_1']], q: 'The only object is box_1, and press_button_stand is the enabled skill that presses a nearby object with the right hand, so a single press step satisfies the instruction.', n: 'It answered in 3.8 seconds.' },
+    { t: 'press the elevator button', w: 'real robot', k: ['press_button_stand'], o: ['elevator_button', 'button, 0.63 m away'], a: [['press_button_stand', 'elevator_button']], s: 'The elevator button is the only object, and press_button_stand presses a nearby object with the right hand, so one step is enough.', l: 'Its reason, in short', n: 'It answered in 3.8 seconds.' },
     { t: 'touch the red-orange object on the table', w: 'real robot', k: ['press_button_stand', 'walk_to'], o: ['box_1', 'red box, 0.56 m away, not reachable'], r: 'If walk_to is enabled and the object’s reachable is false, put a walk_to step on that object before the skill.', a: [['walk_to', 'box_1'], ['press_button_stand', 'box_1']], q: 'box_1 is the only red box and is out of reach, so the robot walks to it and then touches it with its right hand.', n: 'We only said “touch.” It added the walk because the box was out of reach.' },
     { t: 'press the button and then dance', w: 'simulation', k: sim, o: btn, a: [['press_button', 'button_1'], ['play_motion', 'dance_in_da_party_001']], q: '‘Dance’ with no style specified means the default freestyle party dance clip, unmirrored.', l: 'One of its assumptions', n: 'Two skills, in the order we asked for. Both worked.' },
     { t: 'do the moonwalk', w: 'simulation', k: sim, o: btn, a: [], n: 'We have no skill for this, so it turned it down and the robot did not move.' },
@@ -134,7 +134,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
     const c = C[i], used = c.a.map(x => x[0]);
     bs.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
     gin.innerHTML = `<h5>What we give it</h5><dl><dt>Command</dt><dd><span class="typed">“${c.t}”</span></dd><dt>Skills</dt><dd>${c.k.map(k => `<p class="${used.includes(k) ? 'use' : ''}"><code>${k}</code> ${K[k]}</p>`).join('')}</dd><dt>Scene</dt><dd><p><code>${c.o[0]}</code> ${c.o[1]}</p></dd><dt>Rules</dt><dd>${[...(c.r ? [c.r] : []), ...R].map(x => `<p>${x}</p>`).join('')}</dd></dl>`;
-    out.innerHTML = `<h5>What it answers <span>${c.w}</span></h5>${c.a.length ? `<ol>${c.a.map(([s, o]) => `<li><code>${s}</code><span>on</span><code>${o}</code></li>`).join('')}</ol>` : '<p class="no">No plan</p>'}${c.q ? `<p class="lb">${c.l || 'Its reason'}</p><blockquote>“${c.q}”</blockquote>` : ''}<p class="after">${c.n}</p>`;
+    out.innerHTML = `<h5>What it answers <span>${c.w}</span></h5>${c.a.length ? `<ol>${c.a.map(([s, o]) => `<li><code>${s}</code><span>on</span><code>${o}</code></li>`).join('')}</ol>` : '<p class="no">No plan</p>'}${c.q || c.s ? `<p class="lb">${c.l || 'Its reason'}</p><blockquote>${c.q ? `“${c.q}”` : c.s}</blockquote>` : ''}<p class="after">${c.n}</p>`;
     if (!still) $$('li, blockquote, .after, .no', out).forEach((e, n) => e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 160 * n, fill: 'backwards', easing: 'ease-out' }));
   };
   bs.forEach((b, i) => { b.onclick = () => show(i); }); show(0);

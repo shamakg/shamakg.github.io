@@ -240,6 +240,14 @@
 <figcaption>Everything except the right arm is locked. Try 1.5 kg with the servo on: three checks are not enough, and it is still 76 mm off.</figcaption></figure>
 </div></section>
 
+<section class="split "><div class="tx">
+<h4 id="weight">How heavy is the hand, really?</h4>
+<p>So far we only assumed the hand is heavier than the model thinks. To check this on the real robot, we used its motor torques. If the arm moves slowly, the extra torque in each joint comes (mostly) from the weight of the hand:</p><div class="eq" data-tex="\tau_{real} - \tau_{model} = J^\top m\,g"></div><p>Everything here is known except <span data-m="m"></span>, so we solved for it with least squares. We got 1.16 kg for the wrist and hand together, while the standard robot model has 0.25 kg. We had been burned before by <a href="#lean">a fix that only worked in simulation</a>, so this time we used only the first half of the run to find the weight, and tested it on the second half. The average torque error across the arm went from 1.14 to 0.47 Nm.</p>
+<p>To be completely transparent: this is one run, and the robot is standing still for most of the second half. The manufacturer’s CAD model says 0.96 kg, so we are a bit above it, maybe because of cables or friction in the joints.</p>
+</div><div class="fg">
+<figure class="manim"><video style="aspect-ratio: 1020/560; object-fit: contain" data-auto preload="none" src="assets/video/twin.mp4" poster="assets/video/twin.jpg" muted loop playsinline aria-label="The robot model replays a recorded reach. Next to it, the measured elbow torque is compared with the model before and after adding the weight we found."></video><figcaption>Joint angles and torques recorded on the real robot, replayed on our model at 2× speed. The drawing shows the default hand, not our Inspire hand.</figcaption></figure>
+</div></section>
+
 <section class="split servo"><div class="tx">
 <h4 id="servo">Visual servoing</h4>
 <p>The robot stops 6 cm before the button on purpose. The head camera finds the fingertip and the button in the same image, and we shift the rest of the motion by 60% of the difference, up to three times.</p>

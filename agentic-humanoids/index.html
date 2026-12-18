@@ -48,7 +48,7 @@
 <p>The LLM has two jobs:</p>
 <table class="why llmt"><thead><tr><th>When</th><th>What we give it</th><th>What it decides</th></tr></thead><tbody>
 <tr><td>Once for each new kind of task</td><td>one camera image and our library of perception skills</td><td>which perception skills to use, and in what order</td></tr>
-<tr><td>Every command</td><td>your sentence, the motion skills, our rules, and a list of the objects the camera found</td><td>which motion skills to run, on which object, and in what order</td></tr>
+<tr><td>Every command</td><td>your sentence, the motion skills, our rules, and a list of the objects the camera found, each marked as in reach or not</td><td>which motion skills to run, on which object, and in what order</td></tr>
 </tbody></table>
 <p>A <b>skill</b> is one thing we wrote that the robot knows how to do. A <b>perception skill</b> finds something in the camera image, like the circle detection that finds the button. A <b>motion skill</b> comes in three kinds: a <b>DreamControl trajectory</b> (either generated new, or the closest of DreamControl’s released ones, like the elevator press <code>press_button_stand</code>), or a <b>walk</b> (<code>walk_to</code>, which uses SONIC’s walking planner), or a <b>hand motion</b> (<code>close_hand</code> and <code>open_hand</code>, which close or open the Inspire hand with a scripted grasp). Claude only sees each skill’s name and a one-line description. Our code does the rest: fitting the trajectory onto the target with IK and having SONIC follow it.</p>
 <p>We wanted to make absolutely sure that the agent never gives us a coordinate, a joint angle or a motor command. Those all come from the geometry and control below. So Claude can pick the wrong skill, but it cannot send the hand to a point it made up.</p>
@@ -200,7 +200,7 @@
 
 <section class="split "><div class="tx">
 <h3 id="plan" data-miss="81" data-what="generated motion">Planning</h3>
-<p>DreamControl takes a prompt and a 3D target and generates a human motion, which is then mapped onto the G1. The motion looks right, but in our benchmark the hand misses by 81 mm (the median). This is where the core of the architecture that we worked hard on this whole project comes in.</p>
+<p>DreamControl takes a prompt and a 3D target and generates a human motion, which is then mapped onto the G1. The motion looks right, but once it is moved onto the G1, the hand misses by 81 mm (the median over 81 targets in our benchmark, before our IK). This is where the core of the architecture that we worked hard on this whole project comes in.</p>
 </div><div class="fg">
 <figure class="two"><div class="vid"><video data-auto preload="none" src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline></video></div><div class="vid"><video data-auto preload="none" src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline></video></div><figcaption>Left: an average motion from DreamControl. We tell it where to press and then where to pull back to, and the wrist ends up about 5 cm off (the median over 64 tries). Right: a motion on our robot. The circle is the target for the wrist, not the fingertip.</figcaption></figure>
 </div></section>
@@ -232,7 +232,7 @@
 <section class="split "><div class="tx">
 <h4>Where to stand</h4>
 <p>The arm can only reach the button from some standing spots. This mattered a lot: in six of our initial elevator runs, the planner refused to move because the button was out of reach. So we put a grid on the wall and solved the IK at every square. The color is the manipulability from class, <span data-m="w = \sqrt{\det(JJ^\top)}"></span>, which is zero at a singularity.</p>
-<p>We also use this check at run time: if the button is out of reach, Claude adds a <code>walk_to</code> step, and our code walks until the button is 0.30 m ahead and 0.15 m to the right.</p>
+<p>We also use this check at run time: it marks each object as in reach or not before Claude plans, and if the button is out of reach, Claude adds a <code>walk_to</code> step, and our code walks until the button is 0.30 m ahead and 0.15 m to the right.</p>
 </div><div class="fg">
 <figure class="wide" id="wall"><div class="three"><span class="hint">point at the wall</span></div><p class="key"></p><p class="what" aria-live="off"></p>
 <figcaption>Only the right arm moves, with its real joint limits, and the finger has to roughly face the wall. We try 41 starting guesses per square and keep the best, so a gray square means we did not find a solution.</figcaption></figure>

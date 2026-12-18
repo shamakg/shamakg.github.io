@@ -180,7 +180,7 @@
 <details class="fold"><summary>See the scripts</summary><dl class="fns two-up"><div><dt>g1_task.sh go "…"</dt><dd>ours: takes the image, plans, checks, and copies the plan to the robot</dd></div><div><dt>g1_task.sh stream</dt><dd>ours: plays the checked plan on the robot</dd></div><div><dt>run_real.sh</dt><dd>ours: starts the SONIC controller on the robot</dd></div><div><dt>reach_servo.py</dt><dd>ours: runs the camera check in the middle of the press</dd></div><div><dt>sim_gate.sh</dt><dd>ours: plays a plan in MuJoCo with the same controller, to test it without the robot</dd></div><div><dt>g1_real.yaml</dt><dd>ours: every limit and setting in one file</dd></div><div><dt>g1_29dof…_FTP.urdf</dt><dd>Unitree’s robot model with Inspire hands. We took the hand’s size from it</dd></div></dl></details>
 
 <h3 id="see">Finding the button</h3>
-<p>Here we turn one picture into a point the arm can reach. This is a real frame from the elevator, processed by the code that ran on the robot.</p>
+<p>Here we turn one picture into a point the arm can reach. Each stage below is one of our perception skills, in the order Claude chained them on the first pass. Since then it runs as fixed code, with no language model in it. This is a real frame from the elevator, processed by the code that ran on the robot.</p>
 <div class="scrolly wide percep" id="percep">
   <div class="stick">
     <div class="frame"><img src="assets/img/elevator_rgb.jpg" alt="Head camera view of the elevator panel"><img class="mask" src="assets/img/elevator_hsv.png" alt=""><svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMin slice"></svg></div>

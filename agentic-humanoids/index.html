@@ -10,7 +10,7 @@
 </head>
 <body>
 <nav aria-label="Sections">
-<a class="g" href="#intro">1 Introduction</a><a href="#agentic">Why an agent</a><a href="#fit">What we built</a><a href="#agent">What the LLM does</a><a href="#button">Why a button</a><a href="#ambition">Ambition</a>
+<a class="g" href="#intro">1 Introduction</a><a href="#agentic">Why an agent</a><a href="#agent">What the LLM does</a><a href="#fit">What we built</a><a href="#button">Why a button</a><a href="#ambition">Ambition</a>
 <a class="g" href="#des">2 Design</a><a href="#criteria">Criteria</a><a href="#system">System</a><a href="#design">Trade-offs</a><a href="#real">Real-world use</a>
 <a class="g" href="#impl">3 Implementation</a><a href="#hw">Hardware</a><a href="#steps">Step by step</a><a href="#launch">Scripts</a><a href="#see">Perception</a><a href="#plan">Planning</a><a href="#control">Control</a>
 <a class="g" href="#results">4 Results</a><a href="#robot">Real robot</a><a href="#suite">Task suite</a>
@@ -28,7 +28,7 @@
 </div>
 <div class="phases" id="phases"></div>
 </figure>
-<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4?v=2"><b>Watch the video (1:33)</b></a><a href="#fit">What we built</a><a href="#agent">What the LLM does</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
+<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4?v=2"><b>Watch the video (1:33)</b></a><a href="#agent">What the LLM does</a><a href="#fit">What we built</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
 </div></header>
 <aside id="miss" aria-hidden="true"><svg viewBox="-80 -80 160 160"><circle class="m"/><circle class="b" r="11"/></svg><b></b><span></span></aside>
 <main>
@@ -44,24 +44,6 @@
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
 <figcaption>So if we want a new task, we just write one more skill for the agent to call. Nothing has to be retrained.</figcaption></figure>
-<p>However, we ended up finding that if you just connect these models together, it does not work. We had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
-<figure class="wide tally" id="tally">
-<div><h4>Just connecting the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
-<div><h4>With what we added</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
-<figcaption>Each dot is one simulated walk-up and press, grouped by result. Blue means it worked.</figcaption></figure>
-<p>To be fair, in this test the simulator tells the robot where the button is. On the real robot it has to find that out by itself too, so perception comes on top of this.</p>
-<h3 id="fit">What we built, and how it fits together</h3>
-<p>Claude turns your sentence into a plan, DreamControl makes a human-like motion, and SONIC keeps the robot standing while it follows that motion. What we built is everything in between, in blue below: finding the button, bending the motion so the hand actually lands on it, and correcting it with the camera right before the press, as well as the architecture that lets the agent assemble our perception skills (once, then we froze it for each task to make sure we're actually relying on the perception skills we made) and pick the motion skill on every command.</p>
-<figure class="wide"><div class="scroll"><svg class="chart sysw" id="sys" viewBox="-2 0 963 452" role="img" aria-label="System diagram: agent, perception, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div>
-<p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
-<figcaption>Blue frames are what we built. The model inside the agent is Claude, and we wrote the skills, rules and plan format around it. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>
-<table class="why built"><thead><tr><th>Step</th><th>What we used as is</th><th>What we built</th></tr></thead><tbody>
-<tr><td>Understand the sentence</td><td>Claude</td><td>the skills it can call, its rules, and the plan it has to fill in</td></tr>
-<tr><td>Find the button</td><td>depth camera driver, OpenCV functions, SAM and Grounding DINO weights</td><td>the perception skills, circle and plane fitting, and camera-to-pelvis transforms</td></tr>
-<tr><td>Plan the reach</td><td>DreamControl</td><td>the inverse kinematics that puts the hand on the button, the conversion from 27 to 29 joints, and the safety checks</td></tr>
-<tr><td>Move and correct</td><td>SONIC</td><td>re-grounding and the visual servo</td></tr>
-<tr><td>Test it</td><td>Isaac Lab, MuJoCo</td><td>the tests in simulation and on the robot</td></tr>
-</tbody></table>
 <h3 id="agent">What the LLM does</h3>
 <p>The LLM in our agent is Claude, and it has two jobs.</p>
 <table class="why llmt"><thead><tr><th>When</th><th>What we give it</th><th>What it decides</th></tr></thead><tbody>
@@ -95,6 +77,24 @@
 <p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try.</p>
 <p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m), as well as some context to ask us whether to move left or right.</p>
 
+<h3 id="fit">What we built, and how it fits together</h3>
+<p>However, we ended up finding that if you just connect these models together, it does not work. We had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
+<figure class="wide tally" id="tally">
+<div><h4>Just connecting the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
+<div><h4>With what we added</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
+<figcaption>Each dot is one simulated walk-up and press, grouped by result. Blue means it worked.</figcaption></figure>
+<p>To be fair, in this test the simulator tells the robot where the button is. On the real robot it has to find that out by itself too, so perception comes on top of this.</p>
+<p>Claude turns your sentence into a plan, DreamControl makes a human-like motion, and SONIC keeps the robot standing while it follows that motion. What we built is everything in between, in blue below: finding the button, bending the motion so the hand actually lands on it, and correcting it with the camera right before the press, as well as the architecture that lets the agent assemble our perception skills (once, then we froze it for each task to make sure we're actually relying on the perception skills we made) and pick the motion skill on every command.</p>
+<figure class="wide"><div class="scroll"><svg class="chart sysw" id="sys" viewBox="-2 0 963 452" role="img" aria-label="System diagram: agent, perception, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div>
+<p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
+<figcaption>Blue frames are what we built. The model inside the agent is Claude, and we wrote the skills, rules and plan format around it. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>
+<table class="why built"><thead><tr><th>Step</th><th>What we used as is</th><th>What we built</th></tr></thead><tbody>
+<tr><td>Understand the sentence</td><td>Claude</td><td>the skills it can call, its rules, and the plan it has to fill in</td></tr>
+<tr><td>Find the button</td><td>depth camera driver, OpenCV functions, SAM and Grounding DINO weights</td><td>the perception skills, circle and plane fitting, and camera-to-pelvis transforms</td></tr>
+<tr><td>Plan the reach</td><td>DreamControl</td><td>the inverse kinematics that puts the hand on the button, the conversion from 27 to 29 joints, and the safety checks</td></tr>
+<tr><td>Move and correct</td><td>SONIC</td><td>re-grounding and the visual servo</td></tr>
+<tr><td>Test it</td><td>Isaac Lab, MuJoCo</td><td>the tests in simulation and on the robot</td></tr>
+</tbody></table>
 <h3 id="button">Why a button?</h3>
 <div id="problem" data-miss="105" data-what="other trackers">
 <p>An agent is only useful if the hand ends up where the agent asked, and a button is a good way to test that because you either press it or you miss. It is also a lot harder than it sounds. An elevator button is 3 cm wide, and while today’s pretrained models can make a humanoid move naturally and stay standing, two recent ones miss their hand targets by 8 to 13 cm <a class="cite" href="#r1">[1]</a>. So the robot looks great, and then it presses the wall.</p>

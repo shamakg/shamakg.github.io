@@ -1,7 +1,7 @@
-import { hero, perception } from './elevator.js?v=771c70a4';
-import { replay } from './arm.js?v=771c70a4';
-import { exponentials, wall, sag } from './course.js?v=771c70a4';
-import { system } from './system.js?v=771c70a4';
+import { hero, perception } from './elevator.js?v=ea4ba176';
+import { replay } from './arm.js?v=ea4ba176';
+import { exponentials, wall, sag } from './course.js?v=ea4ba176';
+import { system } from './system.js?v=ea4ba176';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -164,7 +164,7 @@ fetch('assets/data/stats.json').then(r => r.json()).then(S => {
 {
   const r = $('#demo'), v = $('video', r), say = $('.say', r), tl = $('.tl', r);
   // [start (s), end, text, who: 1 = the robot alone, 0 = with our help]
-  const S = [[0, 1.6, 'Reaches for the button', 1], [1.6, 7, 'Pauses, checks its fingertip and presses', 1], [7, 21.5, 'Backs its hand off the wall', 1], [21.5, 30.5, 'Turns and walks the way we told it to', 1], [30.5, 48, 'Keeps walking, with us beside it', 0]];
+  const S = [[0, 1.6, 'Reaches for the button', 1], [1.6, 7, 'Pauses, checks its fingertip and presses', 1], [7, 21.5, 'Backs its hand off the wall', 1], [21.5, 30.5, 'Turns and walks the way we told it to', 1], [30.5, 48, 'Keeps walking, with us beside it', 0], [48, 80, 'Walks into the elevator, with us beside it', 0]];
   tl.innerHTML = S.map(([a, b, t, me], i) => t ? `<button data-i="${i}" class="${me ? 'me' : ''}"><i></i>${t}</button>` : `<h4>${a}</h4>`).join('') + '<p class="foot"><b></b>robot on its own <b class="h"></b>with our help</p>';
   const bs = $$('button', tl); let k = -1;
   // some servers (python -m http.server) cannot send part of a file, so the video cannot seek: load all of it first

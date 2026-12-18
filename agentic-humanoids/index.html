@@ -43,13 +43,14 @@
 <div><video src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would walk up and reach. The red dot is where we asked the wrist to go.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
-<figcaption>So if we want a new task, we just write one more skill for the agent to call. Nothing has to be retrained.</figcaption></figure>
+</figure>
 <h3 id="agent">What the LLM does</h3>
-<p>The LLM in our agent is Claude, and it has two jobs.</p>
+<p>The LLM has two jobs.</p>
 <table class="why llmt"><thead><tr><th>When</th><th>What we give it</th><th>What it decides</th></tr></thead><tbody>
 <tr><td>The first time it sees a scene</td><td>one camera image and our library of perception skills</td><td>which perception skills to use, and in what order</td></tr>
 <tr><td>Every command</td><td>your sentence, the motion skills, our rules, and a list of the objects the camera found</td><td>which motion skills to run, on which object, and in what order</td></tr>
 </tbody></table>
+<p>A <b>skill</b> is one thing we wrote that the robot knows how to do. A <b>perception skill</b> finds something in the camera image, like the circle detection that finds the button. A <b>motion skill</b> moves the robot, like <code>press_button_stand</code> (stand still and press a button in front of you) or <code>walk_to</code> (walk until the object is in reach). Claude only sees each skill’s name and a one-line description. Our code does the actual work: for a motion skill, that means picking the DreamControl reach, fitting it with IK and having SONIC follow it.</p>
 <p>It never gives us a coordinate, a joint angle or a motor command. Those all come from the geometry and control below. So Claude can pick the wrong skill, but it cannot send the hand to a point it made up.</p>
 <h4>The first time: finding the button</h4>
 <p>We built each perception step as its own skill, and then we let Claude figure out how to combine them. If the pipeline it came up with wasn’t good enough, we added more skills for it to use (like the circle detection for the button). Once it worked, we froze that perception pipeline, so from then on, finding the button is the same geometry every time, with no language model in it.</p>

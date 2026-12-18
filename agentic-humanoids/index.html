@@ -89,7 +89,7 @@
 <p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
 <figcaption>Blue frames are what we built. The model inside the agent is Claude, and we wrote the skills, rules and plan format around it. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>
 <table class="why built"><thead><tr><th>Step</th><th>What we used as is</th><th>What we built</th></tr></thead><tbody>
-<tr><td>Understand the sentence</td><td>Claude</td><td>the skills it can call, its rules, and the plan it has to fill in</td></tr>
+<tr><td>Understand the sentence</td><td>Claude (of course)</td><td>the skills it can call, its rules, and the plan it has to fill in</td></tr>
 <tr><td>Find the button</td><td>depth camera driver, OpenCV functions, SAM and Grounding DINO weights</td><td>the perception skills, circle and plane fitting, and camera-to-pelvis transforms</td></tr>
 <tr><td>Plan the reach</td><td>DreamControl</td><td>the inverse kinematics that puts the hand on the button, the conversion from 27 to 29 joints, and the safety checks</td></tr>
 <tr><td>Move and correct</td><td>SONIC</td><td>re-grounding and the visual servo</td></tr>

@@ -145,7 +145,7 @@
 <tr><td>Feedback from the camera</td><td>calibrating the ankle encoders</td><td>the calibration worked in simulation and <a href="#lean">overheated the robot</a></td></tr>
 </tbody></table>
 <h3 id="real">Would this hold up on a real job?</h3>
-<p>For robustness, the nice part is that a bad plan gets refused before anything moves, and that we can test each step alone. What worries us most is perception, because in simulation 8 cm of random noise on the target already drops success from 58% to 8%.</p>
+<p>For robustness, the nice part is that a bad plan gets refused before anything moves, and that we can test each step alone.</p>
 <p>For durability, the problem is the ankles. When we made the robot lean forward, they <a href="#lean">reached 85 to 89 °C</a> in 70 seconds, so we now correct the miss with the arm and leave the body alone.</p>
 <p>We gave up some efficiency to be more accurate. Each camera check takes about 0.8 s, and the robot has to stand still for it. On the other hand, after the first time we don’t need a language model to find the button, so repeating a press is cheap.</p>
 
@@ -283,7 +283,7 @@
 <figure><div><svg class="chart" id="bars" viewBox="0 0 760 236" role="img" aria-label="Successful presses out of 70: 0 with no corrections, 26 after measuring again, 48 after also correcting the hand"></svg></div>
 <figcaption>Successful presses out of 70 in simulation. We added the two corrections after seeing the first result.</figcaption></figure>
 <h4 id="walkway">Which way to walk?</h4>
-<p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator (meters forward and meters to the side) and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet.</p>
+<p>To be completely transparent: After the press, how does it know where the elevator is? We tell it. We give the robot the distance to the elevator (meters forward and meters to the side) and which door opened, left or right, and it turns that way and walks. It does not find the open door by itself yet. The walking itself is SONIC’s built-in walking planner. We only send it a direction and a speed, and stop it when leg odometry from the joint encoders says it has gone far enough.</p>
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
 <h3 id="robot">On the real robot</h3>

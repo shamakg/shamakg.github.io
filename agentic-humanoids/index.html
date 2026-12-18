@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=5fab2502">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=67de5ff0">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=5fab2502"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=67de5ff0"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -109,8 +109,8 @@
 <tr><td>Put a language model in charge of a full-size humanoid <a class="cite" href="#r8">[8]</a></td><td>a walking policy they trained, and a hand policy for each skill, learned from human demonstrations</td><td>no training, the agent picks from skills we wrote</td></tr>
 <tr><td>Have an agent plan pick and place on this same humanoid <a class="cite" href="#r9">[9]</a></td><td>a whole-body controller they trained for it</td><td>pretrained models as they are, made accurate with geometry</td></tr>
 <tr><td>Press buttons in elevators the robot had never seen, 13 times out of 14 <a class="cite" href="#r6">[6]</a></td><td>an arm on a Segway base</td><td>one elevator, but on two legs</td></tr>
-<tr><td>Press an elevator button with this same humanoid <a class="cite" href="#r2">[2]</a></td><td>a policy trained for that one task</td><td>we train nothing, and fix the reach with IK and feedback from the robot</td></tr>
-<tr><td>Bring a humanoid’s hand within 2.5 cm of a target <a class="cite" href="#r1">[1]</a></td><td>a new controller trained to reach precisely</td><td>a controller we did not train, corrected with geometry and feedback from the robot</td></tr>
+<tr><td>Press an elevator button with this same humanoid <a class="cite" href="#r2">[2]</a></td><td>a policy trained for that one task</td><td>we train nothing, and fix the reach with IK and a camera</td></tr>
+<tr><td>Bring a humanoid’s hand within 2.5 cm of a target <a class="cite" href="#r1">[1]</a></td><td>a new controller trained to reach precisely</td><td>a controller we did not train, corrected with geometry and a camera</td></tr>
 </tbody></table>
 <p>Our median miss in simulation is 2.7 cm, and we pressed the real button 7 times out of 10. It was also risky: one group reports breaking two G1s while running their experiments <a class="cite" href="#r5">[5]</a>.</p>
 <h2 id="des"><span class="no">2</span>Design</h2>
@@ -142,12 +142,12 @@
 <tr><td>Circle and plane fitting</td><td>a neural detector's box</td><td>a box has no depth and no push direction, and a fit reports its own error</td></tr>
 <tr><td>Depth from the fitted wall</td><td>the depth pixel on the button</td><td>polished metal returns bad depth</td></tr>
 <tr><td>Bending the whole reach</td><td>fixing only the contact pose</td><td>the joints never have to jump</td></tr>
-<tr><td>Feedback from the robot</td><td>calibrating the ankle encoders</td><td>the calibration worked in simulation and <a href="#lean">overheated the robot</a></td></tr>
+<tr><td>Feedback from the camera</td><td>calibrating the ankle encoders</td><td>the calibration worked in simulation and <a href="#lean">overheated the robot</a></td></tr>
 </tbody></table>
 <h3 id="real">Would this hold up on a real job?</h3>
 <p>For robustness, the nice part is that a bad plan gets refused before anything moves, and that we can test each step alone.</p>
 <p>For durability, the problem is the ankles. When we made the robot lean forward, they <a href="#lean">reached 85 to 89 °C</a> in 70 seconds, so we now correct the miss with the arm and leave the body alone.</p>
-<p>We gave up some efficiency to be more accurate. Each fingertip check takes about 0.8 s, and the robot has to stand still for it. On the other hand, after the first time we don’t need a language model to find the button, so repeating a press is cheap.</p>
+<p>We gave up some efficiency to be more accurate. Each camera check takes about 0.8 s, and the robot has to stand still for it. On the other hand, after the first time we don’t need a language model to find the button, so repeating a press is cheap.</p>
 
 <h2 id="impl"><span class="no">3</span>Implementation</h2>
 <section class="split parts"><div class="tx">
@@ -177,7 +177,7 @@
 </ol>
 <h3 id="launch">Launch scripts</h3>
 <p>We did not use ROS. Our scripts talk to the G1 through Unitree’s own messages, so instead of launch files we have one shell script that runs every step in order.</p>
-<details class="fold"><summary>See the scripts</summary><dl class="fns two-up"><div><dt>g1_task.sh go "…"</dt><dd>ours: takes the image, plans, checks, and copies the plan to the robot</dd></div><div><dt>g1_task.sh stream</dt><dd>ours: plays the checked plan on the robot</dd></div><div><dt>run_real.sh</dt><dd>ours: starts the SONIC controller on the robot</dd></div><div><dt>reach_servo.py</dt><dd>ours: runs the fingertip check in the middle of the press</dd></div><div><dt>sim_gate.sh</dt><dd>ours: plays a plan in MuJoCo with the same controller, to test it without the robot</dd></div><div><dt>g1_real.yaml</dt><dd>ours: every limit and setting in one file</dd></div><div><dt>g1_29dof…_FTP.urdf</dt><dd>Unitree’s robot model with Inspire hands. We took the hand’s size from it</dd></div></dl></details>
+<details class="fold"><summary>See the scripts</summary><dl class="fns two-up"><div><dt>g1_task.sh go "…"</dt><dd>ours: takes the image, plans, checks, and copies the plan to the robot</dd></div><div><dt>g1_task.sh stream</dt><dd>ours: plays the checked plan on the robot</dd></div><div><dt>run_real.sh</dt><dd>ours: starts the SONIC controller on the robot</dd></div><div><dt>reach_servo.py</dt><dd>ours: runs the camera check in the middle of the press</dd></div><div><dt>sim_gate.sh</dt><dd>ours: plays a plan in MuJoCo with the same controller, to test it without the robot</dd></div><div><dt>g1_real.yaml</dt><dd>ours: every limit and setting in one file</dd></div><div><dt>g1_29dof…_FTP.urdf</dt><dd>Unitree’s robot model with Inspire hands. We took the hand’s size from it</dd></div></dl></details>
 
 <h3 id="see">Finding the button</h3>
 <p>Here we turn one picture into a point the arm can reach. We wrote a library of general perception skills (color masks, object detection with Grounding DINO and SAM, plane fitting, and turning a pixel into a 3D point), and on the first pass Claude picked which ones to use for the elevator and in what order: find the red frame, then the panel inside it, then the button, then the wall, then the 3D point. Each stage below is one of those skills. When that first chain missed the button, we added a circle skill for it to use, and once the chain worked, we used it every single time we ran this task. This is a real frame from the elevator, processed by the code that ran on the robot.</p>
@@ -250,10 +250,10 @@
 <section class="split "><div class="tx">
 <h4>Why the hand sags</h4>
 <p>The hand misses even though every joint is supposed to be following its angle. To understand this, we simplified the system using things we were (kind of) familiar with from class. SONIC is a neural network, but the motors under it still run PD control. So we pretend each joint is just a PD controller that also cancels the gravity it knows about:</p><div class="eq" data-tex="\tau = K_p(\theta_d - \theta) - K_d\,\dot\theta + N(\theta)"></div><p>where <span data-m="N(\theta)"></span> is the gravity torque the model expects at pose <span data-m="\theta"></span> (the <span data-m="N"></span> in <span data-m="M(\theta)\ddot\theta + C(\theta,\dot\theta)\dot\theta + N = \tau"></span> from class).</p><p>Now, if we were to say the hand is heavier than the model thinks, with an extra weight <span data-m="F"></span>, then once the arm stops moving, only the <span data-m="K_p"></span> term is left to hold that weight up, so there has to be some error left over, <span data-m="e = \theta_d - \theta"></span>:</p><div class="eq" data-tex="K_p\,e = -J^\top F"></div><p>To check this, we simulated just the arm in MuJoCo. For 1 kg the formula says 167 mm of sag, and the simulation gives 170 mm.</p><details class="fold"><summary>Why they are not exactly equal</summary><p>The formula uses the Jacobian at the planned pose, and the arm has moved away from it by then.</p></details>
-<p>A PD controller has no integral term, so waiting does not fix this. Our fingertip check works like one: it keeps adding the hand error to the plan until the hand gets there. The real controller does better than our simple model, but it still sags. In our full robot simulation with 1 kg added to each hand, the hand missed by 7.5 cm on average without the servo and 1.7 cm with it, over six runs each.</p>
+<p>A PD controller has no integral term, so waiting does not fix this. Our camera check works like one: it keeps adding the hand error to the plan until the hand gets there. The real controller does better than our simple model, but it still sags. In our full robot simulation with 1 kg added to each hand, the hand missed by 7.5 cm on average without the servo and 1.7 cm with it, over six runs each.</p>
 </div><div class="fg">
 <figure class="wide" id="sag"><div class="three"><span class="hint">drag to turn</span></div>
-<div class="ctl"><span>extra hand weight</span><span class="kg"></span><button class="btn sv">Servo off</button></div>
+<div class="ctl"><span>extra hand weight</span><span class="kg"></span><button class="btn sv">Camera servo off</button></div>
 <svg class="err chart" viewBox="0 0 800 190" role="img" aria-label="Fingertip height error over time, with and without the servo"></svg>
 <figcaption>Everything except the right arm is locked. Try 1.5 kg with the servo on: three checks are not enough, and it is still 76 mm off.</figcaption></figure>
 </div></section>
@@ -340,7 +340,7 @@
 <section class="hw"><div><h4>The base moves</h4><p>Keeping your balance while placing a hand precisely is still an open research problem, and the stock G1 controller shakes the hand at about 5 m/s² just stepping in place <a class="cite" href="#r4">[4]</a>.</p></div>
 <div class="vid"><video data-auto preload="none" src="assets/video/sonic_ghost.mp4" poster="assets/video/sonic_ghost.jpg" muted loop playsinline></video><p class="foot">Blue: commanded. Grey: what SONIC does (simulation).</p></div></section>
 
-<section class="hw" id="lean"><div><h4>A fix that only worked in simulation</h4><p>The hand kept landing short, and at one point we thought we had figured out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and had the robot check its fingertip instead, with visual servoing. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
+<section class="hw" id="lean"><div><h4>A fix that only worked in simulation</h4><p>The hand kept landing short, and at one point we thought we had figured out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and used the camera instead, with visual servoing. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
 <div><svg class="chart" viewBox="0 0 360 300" role="img" aria-label="Ankle torque against lean"></svg><div class="ctl"><label for="leanr">lean</label><input id="leanr" type="range" min="0" max="13" step="0.1" value="6.5"></div></div></section>
 
 <section class="hw"><div><h4>The button leaves the image</h4><p>The field of view of the robot (with a fixed head camera) is VERY limited. When the robot is close enough to press, the button is at the very top of the image, or outside it. Elevator panels were already known to be hard in 2010, because they are flat, the buttons are small and the light changes <a class="cite" href="#r6">[6]</a>.</p></div>
@@ -355,7 +355,7 @@
 <p>Some parts of this still depend on us. Here is what they are, and what we would do with more time.</p>
 <table class="why hack"><thead><tr><th>Right now</th><th>With more time</th></tr></thead><tbody>
 <tr><td>We tell it how far the elevator is and which door opened</td><td>have it see the open door and measure the distance itself</td></tr>
-<tr><td>The arm sags, and the fingertip checks only patch it</td><td>retrain SONIC with the weight of these hands</td></tr>
+<tr><td>The arm sags, and the camera checks only patch it</td><td>retrain SONIC with the weight of these hands</td></tr>
 <tr><td>It looks for a red-brown panel, and we only tested one elevator</td><td>let the agent pick the skills again for each new panel</td></tr>
 </tbody></table>
 <h3 id="bloopers">Bloopers</h3>

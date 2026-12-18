@@ -1,5 +1,5 @@
 // The course figures: product of exponentials, where the arm can press, and an arm that sags under PD control.
-import { THREE, G1, View, loadModel, line, ball, COL } from './g1.js?v=5fab2502';
+import { THREE, G1, View, loadModel, line, ball, COL } from './g1.js?v=67de5ff0';
 
 const get = f => fetch(`assets/data/${f}.json`).then(r => r.json());
 const ease = s => (s = Math.max(0, Math.min(1, s)), s * s * s * (10 - 15 * s + 6 * s * s));
@@ -87,7 +87,7 @@ export async function sag(root, still) {
       + `<line x1="${X(1.8 * S.fps)}" x2="${W - 14}" y1="${Y(r.pd.class_mm)}" y2="${Y(r.pd.class_mm)}" class="gl" style="stroke:#14161a;stroke-dasharray:5 4"/><text x="${W - 14}" y="${Y(r.pd.class_mm) - 6}" text-anchor="end">predicted by the formula: ${r.pd.class_mm.toFixed(0)} mm</text>`
       + pl(r.pd, '#f0142f', on ? 0.25 : 1) + (on ? pl(r.servo, '#0a3cff', 1) + r.servo.checks.map((c, n) => `<line x1="${X(c * S.fps)}" x2="${X(c * S.fps)}" y1="20" y2="${H - 26}" class="pm" style="stroke:#0a3cff"/><text x="${X(c * S.fps) + 4}" y="${H - 8}" style="fill:#0a3cff">check ${n + 1}</text>`).join('') : '')
       + `<circle class="pd" r="5"/>`;
-    [...kg.children].forEach((e, n) => e.setAttribute('aria-pressed', n === i)); sv.setAttribute('aria-pressed', on); sv.textContent = on ? 'Servo on' : 'Servo off';
+    [...kg.children].forEach((e, n) => e.setAttribute('aria-pressed', n === i)); sv.setAttribute('aria-pressed', on); sv.textContent = on ? 'Camera servo on' : 'Camera servo off';
   };
   [...kg.children].forEach((e, n) => e.onclick = () => { i = n; f = still ? T - 1 : 0; draw(); show(); }); sv.onclick = () => { on = !on; f = still ? T - 1 : 2.4 * S.fps; draw(); show(); };
   const show = () => {

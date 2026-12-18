@@ -28,7 +28,7 @@
 </div>
 <div class="phases" id="phases"></div>
 </figure>
-<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4?v=3"><b>Watch the video (1:33)</b></a><a href="#agent">What the LLM does</a><a href="#fit">What we built</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
+<div class="cred"><p>Shamak Gowda, Raj Saravanan, Justin Stoica<br>UC Berkeley, EECS C106A, Fall 2026, Team 18<br>Advised by Dvij Kalaria</p><p class="links"><a href="assets/video/project.mp4?v=4"><b>Watch the video (2:19)</b></a><a href="#agent">What the LLM does</a><a href="#fit">What we built</a><a href="#hardware">Hardware challenges</a><a href="#results">Results</a><a href="https://github.com/RSSarav/agentic_humanoids">Code</a></p></div>
 </div></header>
 <aside id="miss" aria-hidden="true"><svg viewBox="-80 -80 160 160"><circle class="m"/><circle class="b" r="11"/></svg><b></b><span></span></aside>
 <main>
@@ -170,7 +170,7 @@
 <li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our perception skills, in the order the agent picked, turn the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
 <li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude gets the sentence and the button we just found, and picks the motion(s) that fit it. <a href="#agent">LLM agent</a></li>
 <li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
-<li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
+<li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is still out of reach after any walk, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
 <li><img src="assets/img/r_move.jpg" width="560" height="350" loading="lazy" alt="The arm lifting"><b>Move.</b> SONIC follows the joint angles 50 times a second and keeps the robot standing. <a href="#control">Control</a></li>
 <li><img src="assets/img/r_look2.jpg" width="560" height="350" loading="lazy" alt="The fingertip stopped in front of the button"><b>Look again.</b> It stops 5 cm early, compares fingertip and button, and shifts the rest of the motion. <a href="#servo">Servoing</a></li>
 <li><img src="assets/img/r_press.jpg" width="560" height="350" loading="lazy" alt="The finger pressing the button"><b>Press and go.</b> It presses, backs its hand off, then turns and walks the way we told it to.</li>
@@ -288,7 +288,7 @@
 </div></div>
 <h2 id="results" data-miss="27" data-what="with our servo"><span class="no">4</span>Results</h2>
 <h3 id="robot">On the real robot</h3>
-<p>Our <a href="assets/video/project.mp4?v=3">90 second video</a> goes over why we did this and shows it working.</p>
+<p>Our <a href="assets/video/project.mp4?v=4">two-minute video</a> goes over why we did this and shows it working.</p>
 <div class="reals">
 <figure><h4>1. Just the press</h4><div class="vid"><video data-auto preload="none" src="assets/video/press.mp4" poster="assets/video/press.jpg" muted loop playsinline></video><span class="corner">real robot, 1× speed, uncut</span></div></figure>
 <figure id="demo"><h4>2. The press and the walk</h4><div class="vid"><video data-auto preload="none" src="assets/video/demo.mp4?v=3" poster="assets/video/demo.jpg" muted loop playsinline></video><span class="corner">real robot, 2× speed</span><span class="say" aria-hidden="true"></span></div>
@@ -322,7 +322,7 @@
 <p>Our proposal had nine goals. We finished six and partly finished three: the full range of button heights, picking from the top and the ground, and measuring jitter on the robot.</p>
 <details class="fold"><summary>See all nine goals</summary><table class="prop" id="proposal"><thead><tr><th>We proposed to</th><th>What happened</th><th>Where</th><th></th></tr></thead><tbody>
 <tr><td>Set up the simulator and track DreamControl motions with SONIC</td><td>SONIC followed all 14 of their clips without falling and without any retraining, with 22 mm of average joint position error. We never tested sitting, which was also on our list.</td><td>Simulation</td><td class="ok">Done</td></tr>
-<tr><td>Wrap DreamControl as a service that takes any 3D target</td><td>We built it. All 81 targets within reach gave a motion that ends within about 1 mm of the target. It takes about two minutes, and targets out of reach are refused right away.</td><td>Simulation</td><td class="ok">Done</td></tr>
+<tr><td>Wrap DreamControl as a service that takes any 3D target</td><td>We built it. All 81 targets within reach gave a motion that ends within about 1 mm of the target after our IK. It takes about two minutes, and targets out of reach are refused right away.</td><td>Simulation</td><td class="ok">Done</td></tr>
 <tr><td>Press buttons from 1.0 to 1.5 m high and 0.4 m to each side</td><td>We tested the whole range. Standing, the arm only reaches up to 1.3 m, and not at every side position, so it refuses the rest.</td><td>Simulation</td><td class="mid">Partly</td></tr>
 <tr><td>Pick from a table, from the side and the top, and from the ground</td><td>Side picks work. Top picks are planned but we never ran them through SONIC. Ground picks only work from a low stand, and rarely.</td><td>Simulation</td><td class="mid">Partly</td></tr>
 <tr><td>Perception as function calls, with RANSAC for the table</td><td>Each step is its own function, like <code>ransac_plane()</code> and <code>find_buttons()</code>. In simulation, with perfect depth, the median button error is 0.5 mm or less. On the robot, 19 measurements of the same button agree to 9 mm.</td><td>Both</td><td class="ok">Done</td></tr>
@@ -363,9 +363,9 @@
 <h2 id="team" data-miss="27" data-what="with our servo"><span class="no">6</span>Team</h2>
 <div class="crew"><figure><img src="assets/img/team.jpg" alt="Two team members with the robot at the elevator" loading="lazy"></figure>
 <div><div class="who">
-<div><h4>Shamak Gowda</h4><p>Inverse kinematics, visual servoing, the button-press deployment on the real robot, and this website.</p></div>
-<div><h4>Raj Saravanan</h4><p>Most of the backbone of the DreamControl and SONIC pipeline, and the agent harness.</p></div>
-<div><h4>Justin Stoica</h4><p>Most of the real-robot deployment integration, and the simulation skills.</p></div>
+<div><h4>Shamak Gowda</h4><p>Shamak is pursuing his undergraduate studies in EECS and does research on industrial robotics and automation in Professor Goldberg’s AUTOLab. He has experience working with bimanual manipulation for tasks involving deformable objects, VLAs for autonomous parking, and agentic robotics harness frameworks.</p><p><b>On this project:</b> inverse kinematics, visual servoing, the button-press deployment on the real robot, and this website.</p></div>
+<div><h4>Raj Saravanan</h4><p>A Bioengineering &amp; Computer Science student experienced in robotic learning, dexterous manipulation, and humanoid locomotion. Published papers in mechanistic interpretability in VLA models &amp; agentic robotic skill acquisition in BAIR. Developed tools with G1 humanoid &amp; sharpa embodiment. Experienced in developing RL policies for deformation manipulation, humanoid IK &amp; control, simulation pipelines (Mujoco, Isaaclab, Superdex), &amp; LLM-based robotic skill acquisition.</p><p><b>On this project:</b> most of the backbone of the DreamControl and SONIC pipeline, and the agent harness.</p></div>
+<div><h4>Justin Stoica</h4><p>Justin is a Computer Science undergrad at Berkeley interested in planning, foundation models, and perception. As a founder in the Defense Innovation Unit Fellowship, he worked on kinetic counter-UAS interceptors and handled the perception stack. Before that he helped build and launch RoSpin, one of the first PocketQube satellites from Romania. He has also experimented with LLM orchestration for robotic manipulation, including work on YAM arms and in simulation.</p><p><b>On this project:</b> most of the real-robot deployment integration, and the simulation skills.</p></div>
 </div>
 <p>We thank <b>Dvij Kalaria</b>, first author of DreamControl <a class="cite" href="#r2">[2]</a>, for advising us. We also thank <b>Claude</b> for helping us make the animations on this page.</p></div></div>
 
@@ -376,7 +376,7 @@
 <div><dt>Robot model</dt><dd><a href="https://github.com/unitreerobotics/unitree_ros/tree/master/robots/g1_description">Unitree’s G1 URDFs</a></dd></div>
 <div><dt>CAD</dt><dd>none, we did not design any hardware</dd></div>
 <div><dt>Data sheets</dt><dd><a href="https://www.unitree.com/g1">Unitree G1</a>, <a href="https://www.realsenseai.com/products/depth-camera-d435i/">RealSense D435i</a>, <a href="https://en.inspire-robots.com/product/rh56bfx/">Inspire RH56</a></dd></div>
-<div><dt>Videos</dt><dd><a href="assets/video/project.mp4?v=3">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
+<div><dt>Videos</dt><dd><a href="assets/video/project.mp4?v=4">project video</a>, <a href="assets/video/press.mp4">the full press</a>, <a href="assets/video/demo.mp4">the demo</a>, <a href="assets/video/servo.mp4">visual servoing</a></dd></div>
 <div><dt>Models we used</dt><dd><a href="https://github.com/genrobo/DreamControl">DreamControl</a>, <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">SONIC</a></dd></div>
 </dl>
 </div><div>

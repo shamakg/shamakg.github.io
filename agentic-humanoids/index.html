@@ -166,6 +166,7 @@
 <h3 id="steps">One press, step by step</h3>
 <ol class="run pics">
 <li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
+<li><span class="typed">red frame → panel → button → wall → 3D point</span><b>Pick the perception (new tasks only).</b> If this is a new kind of task, Claude looks at the image and chains our perception skills together. If we already have a chain for this task, we reuse it and skip this step. <a href="#agentfig">First pass</a></li>
 <li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
 <li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude gets the sentence and the button we just found, and picks the motion(s) that fit it. <a href="#agent">LLM agent</a></li>
 <li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>

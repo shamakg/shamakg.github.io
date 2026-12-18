@@ -10,7 +10,7 @@ const E = {
   d: [`M${X[3] + 140} ${Y[0] + H + 46}V${Y[1]}`, 'q(t)'], e: [`M${X[3]} ${low}H${X[2] + W}`, 'torque'], f: [`M${X[2]} ${low}H${X[1] + W}`, 'image'],
   g: [`M${X[1] + 130} ${Y[1]}V228H${X[3] + 60}V${Y[0] + H + 46}`, 'error', 1], h: [`M${X[1]} ${low}H${X[0] + W}`, 'pose', 1], i: [`M${X[0] + 100} ${Y[1]}V210H${X[1] + 70}V${Y[0] + H + 46}`, 'g', 1],
 };
-const FILM0 = [['agent', 'a', 'One sentence and one camera image go in.'], ['see', 'b', 'Our geometry turns the image into a 3D point and a wall normal.'], ['dream', 'c', 'A pretrained model proposes a human-like reach. It misses.'], ['ik', 'd', 'Our IK bends that reach onto the button.'],
+const FILM0 = [['agent', 'a', 'One sentence and one camera image go in.'], ['see', 'b', 'Our perception skills, in the order the agent picked, turn the image into a 3D point and a wall normal.'], ['dream', 'c', 'A pretrained model proposes a human-like reach. It misses.'], ['ik', 'd', 'Our IK bends that reach onto the button.'],
   ['sonic', 'e', 'A pretrained controller keeps the robot standing and tracks the joints.'], ['g1', 'f', 'The hand still stops short, so the camera looks again.'], ['servo', 'g', 'Our servo measures fingertip and button in the same image.'], ['ik', 'd', 'The rest of the motion shifts by that error.'], ['sonic', 'e', 'Same controller, better target.'], ['g1', null, 'Pressed.']];
 
 // after the first pass: the saved perception chain runs first, and the agent gets its 3D point (as in our slides)

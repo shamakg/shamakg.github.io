@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentic Humanoids | EECS C106A</title>
 <meta name="description" content="A Unitree G1 humanoid presses an elevator button from a one-sentence instruction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=bd136ddf">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23f1f2f3' stroke='%238a9097' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c81e33'/%3E%3C/svg%3E"><link rel="stylesheet" href="assets/vendor/katex.min.css"><link rel="stylesheet" href="style.css?v=771c70a4">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js"}}</script>
-<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=bd136ddf"></script>
+<script defer src="assets/vendor/katex.min.js"></script><script type="module" src="js/main.js?v=771c70a4"></script>
 </head>
 <body>
 <nav aria-label="Sections">
@@ -167,7 +167,7 @@
 <ol class="run pics">
 <li><img src="assets/img/r_look.jpg" width="560" height="350" loading="lazy" alt="What the head camera sees"><b>Look.</b> The robot takes one color and depth image and reads its joint angles.</li>
 <li><span class="typed">red frame → panel → button → wall → 3D point</span><b>Pick the perception (new tasks only).</b> If this is a new kind of task, Claude looks at the image and chains our perception skills together. If we already have a chain for this task, we reuse it and skip this step. <a href="#agentfig">First pass</a></li>
-<li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our code turns the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
+<li><img src="assets/img/n_see.jpg" width="560" height="350" loading="lazy" alt="The button, circled by our code"><b>Find the button.</b> Our perception skills, in the order the agent picked, turn the image into a 3D point and a direction to push. <a href="#see">Perception</a></li>
 <li><span class="typed">“press the elevator button”</span><b>Read the sentence.</b> Claude gets the sentence and the button we just found, and picks the motion(s) that fit it. <a href="#agent">LLM agent</a></li>
 <li><img src="assets/img/r_plan.jpg" width="560" height="350" loading="lazy" alt="The planned hand path ending on the button"><b>Plan the reach.</b> IK bends a human-like motion until the fingertip ends on the button. <a href="#plan">Planning</a></li>
 <li><img src="assets/img/r_check.jpg" width="560" height="350" loading="lazy" alt="Which parts of the wall the arm can reach"><b>Check it.</b> If the button is out of reach, or a joint would pass its limit or 3 rad/s, the robot does not move.</li>
@@ -190,9 +190,9 @@
   <div class="stepcol"></div>
 </div>
 <div class="cols pair"><div>
-<p>This is the same button measured from different standing spots. 19 captures agree to 9 mm (one standard deviation). In 4, the panel was cut off and the detector picked a circle on the poster beside it, so now a circle inside the panel always wins.</p>
-<details class="fold"><summary>See the functions we used</summary><p>These are the main functions we used here. The ones marked “ours” are in our shared library, so every task can call them.</p>
-<dl class="fns"><div><dt>cv2.inRange()</dt><dd>keeps the pixels with the panel’s red color</dd></div><div><dt>cv2.convexHull()</dt><dd>draws the outline of the panel</dd></div><div><dt>cv2.HoughCircles()</dt><dd>finds circles the size of a button</dd></div><div><dt>np.linalg.svd()</dt><dd>fits the wall plane and gives its normal</dd></div><div><dt>find_buttons()</dt><dd>ours: runs the steps above and returns each button as a 3D point</dd></div><div><dt>camera_pose_world()</dt><dd>ours: multiplies the transforms from world to pelvis to torso to camera</dd></div></dl></details>
+<p>This is the same button measured from different standing spots. 19 captures agree to 9 mm (one standard deviation). In 4, the panel was cut off and the detector picked a circle on the poster beside it, so we changed our circle skill so that a circle inside the panel always wins.</p>
+<details class="fold"><summary>See the functions we used</summary><p>These are the main functions we used here.</p>
+<dl class="fns"><div><dt>cv2.inRange()</dt><dd>keeps the pixels with the panel’s red color</dd></div><div><dt>cv2.convexHull()</dt><dd>draws the outline of the panel</dd></div><div><dt>cv2.HoughCircles()</dt><dd>finds circles the size of a button</dd></div><div><dt>np.linalg.svd()</dt><dd>fits the wall plane and gives its normal</dd></div><div><dt>find_buttons()</dt><dd>the agent’s chain, saved as one function: runs the steps above in the order the agent picked and returns each button as a 3D point</dd></div><div><dt>camera_pose_world()</dt><dd>ours: multiplies the transforms from world to pelvis to torso to camera</dd></div></dl></details>
 </div><div>
 <figure><svg class="chart" id="repeat" viewBox="0 0 800 190" role="img" aria-label="Measured button height in each capture"></svg>
 </figure>

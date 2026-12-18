@@ -2,7 +2,7 @@
 const X = [0, 253, 506, 759], W = 200, H = 112, Y = [34, 262];
 const N0 = {
   agent: [0, 0, 'Agent', 'picks skills and target', 1], see: [1, 0, 'Perception', 'HSV, Hough, SVD, SE(3)', 1], dream: [2, 0, 'DreamControl', 'prompt and point to motion', 0], ik: [3, 0, 'Trajectory IK', 'Jacobian, damped least squares', 1],
-  sonic: [3, 1, 'SONIC', 'balance and joints, 50 Hz', 0], g1: [2, 1, 'Unitree G1', '29 motors, encoders, camera', 0], servo: [1, 1, 'Visual servo', 'camera feedback, gain 0.6', 1], ground: [0, 1, 'Re-grounding', 'measured pelvis, g⁻¹p', 1],
+  sonic: [3, 1, 'SONIC', 'balance and joints, 50 Hz', 0], g1: [2, 1, 'Unitree G1', '29 motors, encoders, camera', 0], servo: [1, 1, 'Visual servo', 'fingertip feedback, gain 0.6', 1], ground: [0, 1, 'Re-grounding', 'measured pelvis, g⁻¹p', 1],
 };
 const mid = Y[0] + H / 2, low = Y[1] + H / 2;
 const E = {
@@ -11,7 +11,7 @@ const E = {
   g: [`M${X[1] + 130} ${Y[1]}V228H${X[3] + 60}V${Y[0] + H + 46}`, 'error', 1], h: [`M${X[1]} ${low}H${X[0] + W}`, 'pose', 1], i: [`M${X[0] + 100} ${Y[1]}V210H${X[1] + 70}V${Y[0] + H + 46}`, 'g', 1],
 };
 const FILM0 = [['agent', 'a', 'One sentence and one camera image go in.'], ['see', 'b', 'Our perception skills, in the order the agent picked, turn the image into a 3D point and a wall normal.'], ['dream', 'c', 'A pretrained model proposes a human-like reach. It misses.'], ['ik', 'd', 'Our IK bends that reach onto the button.'],
-  ['sonic', 'e', 'A pretrained controller keeps the robot standing and tracks the joints.'], ['g1', 'f', 'The hand still stops short, so the camera looks again.'], ['servo', 'g', 'Our servo measures fingertip and button in the same image.'], ['ik', 'd', 'The rest of the motion shifts by that error.'], ['sonic', 'e', 'Same controller, better target.'], ['g1', null, 'Pressed.']];
+  ['sonic', 'e', 'A pretrained controller keeps the robot standing and tracks the joints.'], ['g1', 'f', 'The hand still stops short, so the robot checks again.'], ['servo', 'g', 'Our servo measures where the fingertip is compared to the button.'], ['ik', 'd', 'The rest of the motion shifts by that error.'], ['sonic', 'e', 'Same controller, better target.'], ['g1', null, 'Pressed.']];
 
 // after the first pass: the saved perception chain runs first, and the agent gets its 3D point (as in our slides)
 const AFTER = {
@@ -34,7 +34,7 @@ export function system(s, cap, still, seen, after) {
   s.querySelectorAll('.node').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${g.dataset.n}: freeze here`); });
   const pick = f => { s.addEventListener('click', e => { const g = e.target.closest('.node'); if (g) f(g.dataset.n); }); s.addEventListener('keydown', e => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g.dataset.n); } }); };
   if (still) {
-    pk.remove(); cap.textContent = 'One pass through the pipeline, then around the camera loop.';
+    pk.remove(); cap.textContent = 'One pass through the pipeline, then around the feedback loop.';
     pick(k => { const f = FILM.find(x => x[0] === k); s.querySelectorAll('.now').forEach(x => x.classList.remove('now')); node(k).classList.add('now', 'lit'); cap.textContent = f[2]; });
     return;
   }

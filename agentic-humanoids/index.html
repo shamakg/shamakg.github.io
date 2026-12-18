@@ -78,13 +78,13 @@
 </figure>
 
 <h3 id="fit">What we built, and how it fits together</h3>
-<p>However, we ended up finding that if you just connect these models together, it does not work. We had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
+<p><b>Claude turns your sentence into a plan of perception and different motions, DreamControl makes one or several human-like motions, and SONIC keeps the robot standing and executes that motion.</b></p>
+<p>However, there was further work that we needed to do. If you just connect these models together (SONIC and DreamControl, even with an agent), it does not work. For example, we had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
 <figure class="wide tally" id="tally">
 <div><h4>Just connecting the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
 <div><h4>With what we added</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
 <figcaption>Each dot is one simulated walk-up and press, grouped by result. Blue means it worked.</figcaption></figure>
-<p>To be fair, in this test the simulator tells the robot where the button is. On the real robot it has to find that out by itself too, so perception comes on top of this.</p>
-<p>Claude turns your sentence into a plan, DreamControl makes a human-like motion, and SONIC keeps the robot standing while it follows that motion. What we built is everything in between, in blue below: finding the button, bending the motion so the hand actually lands on it, and correcting it with the camera right before the press, as well as the architecture that lets the agent assemble our perception skills (once, then we froze it for each task to make sure we're actually relying on the perception skills we made) and pick the motion skill on every command.</p>
+<p>What we built is everything in between, in blue below: finding the button, bending the motion so the hand actually lands on it, and correcting it with the camera right before the press, as well as the architecture that lets the agent assemble our perception skills (once, then we froze it for each task to make sure we’re actually relying on the perception skills we made) and pick the motion skill on every command.</p>
 <figure class="wide"><div class="scroll"><svg class="chart sysw" id="sys" viewBox="-2 0 963 452" role="img" aria-label="System diagram: agent, perception, DreamControl, trajectory IK, SONIC, Unitree G1, visual servo, re-grounding"></svg></div>
 <p id="syscap" aria-hidden="true">One sentence and one camera image go in.</p>
 <figcaption>Blue frames are what we built. The model inside the agent is Claude, and we wrote the skills, rules and plan format around it. Grey frames are pretrained models or hardware we used as they are: DreamControl <a class="cite" href="#r2">[2]</a>, SONIC <a class="cite" href="#r3">[3]</a>, and a G1 with a RealSense D435i in its head and Inspire RH56 hands.</figcaption></figure>

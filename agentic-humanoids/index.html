@@ -40,14 +40,14 @@
 <p>We actually found that few people have tried this. We only found two papers that put a language model in charge of a real walking humanoid <a class="cite" href="#r8">[8]</a> <a class="cite" href="#r9">[9]</a>, and both of them trained their own controllers.</p>
 <figure class="wide relay" id="relay">
 <div><p class="typed" aria-label="press the elevator button"><span>press the elevator button</span></p><b>You type</b><span>Claude reads the sentence and picks the motion skill (like <code>press_button_stand</code>) and what to use it on. This happens on every command, because each sentence can ask for something different or start from a different position, which may require different DreamControl trajectories. Perception is different: for a new kind of task, Claude puts our perception skills together once, and then we keep that pipeline, because finding a button should work the same way every time.</span></div>
-<div><video src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates how a person would walk up and reach. The red dot is where we asked the wrist to go.</span></div>
+<div><video src="assets/video/dc_human.mp4?v=3" poster="assets/video/dc_human.jpg?v=3" muted loop playsinline data-auto></video><b>DreamControl imagines it</b><span>It generates (or picks from its released motions) how a person would walk up and reach. The red dot is where we asked the wrist to go.</span></div>
 <div><video src="assets/video/dc_g1.mp4" poster="assets/video/dc_g1.jpg" muted loop playsinline data-auto></video><b>It moves onto our robot</b><span>Our IK then bends it onto the button.</span></div>
 <div><video src="assets/video/relay_press.mp4" poster="assets/video/relay_press.jpg" muted loop playsinline data-auto></video><b>SONIC follows it</b><span>The real robot keeps its balance and presses.</span></div>
 </figure>
 <h3 id="agent">What the LLM does</h3>
 <p>The LLM has two jobs.</p>
 <table class="why llmt"><thead><tr><th>When</th><th>What we give it</th><th>What it decides</th></tr></thead><tbody>
-<tr><td>The first time it sees a scene</td><td>one camera image and our library of perception skills</td><td>which perception skills to use, and in what order</td></tr>
+<tr><td>Once for each new kind of task</td><td>one camera image and our library of perception skills</td><td>which perception skills to use, and in what order</td></tr>
 <tr><td>Every command</td><td>your sentence, the motion skills, our rules, and a list of the objects the camera found</td><td>which motion skills to run, on which object, and in what order</td></tr>
 </tbody></table>
 <p>A <b>skill</b> is one thing we wrote that the robot knows how to do. A <b>perception skill</b> finds something in the camera image, like the circle detection that finds the button. A <b>motion skill</b> comes in two kinds: a <b>DreamControl trajectory</b> (either generated new, or the closest of DreamControl’s released ones, like the elevator press <code>press_button_stand</code>), or a <b>walk</b> (<code>walk_to</code>, which uses SONIC’s walking planner). Claude only sees each skill’s name and a one-line description. Our code does the rest: fitting the trajectory onto the target with IK and having SONIC follow it.</p>
@@ -135,7 +135,7 @@
 </tbody></table>
 </div></div>
 <h3 id="system">Our design</h3>
-<p>For sensing, we have the head camera and the joint encoders, which together tell us where the button is in the robot’s own frame. For planning, the agent breaks up the task into motions, DreamControl generates the motions, and our IK bends that motion onto the button. For actuation, SONIC drives the 29 motors. While the arm is reaching, the camera checks the fingertip and we correct the rest of the motion. The <a href="#fit">system diagram</a> in the introduction shows how these connect.</p>
+<p>For sensing, we have the head camera and the joint encoders, which together tell us where the button is in the robot’s own frame. For planning, the agent breaks up the task into motions, DreamControl generates or picks the motions, and our IK bends that motion onto the button. For actuation, SONIC drives the 29 motors. While the arm is reaching, the camera checks the fingertip and we correct the rest of the motion. The <a href="#fit">system diagram</a> in the introduction shows how these connect.</p>
 <h3 id="design">What we chose, and why</h3>
 <p>The learned models are good at natural motion and balance, so we let them do that. Anything that has to be precise, we wrote ourselves with geometry, because then we can actually check it.</p>
 <table class="why"><thead><tr><th>We chose</th><th>over</th><th>because</th></tr></thead><tbody>

@@ -79,7 +79,7 @@
 
 <h3 id="fit">What we built, and how it fits together</h3>
 <p><b>Claude turns your sentence into a plan of perception and different motions, DreamControl makes one or several human-like motions, and SONIC keeps the robot standing and executes that motion.</b></p>
-<p>However, there was further work that we needed to do. If you just connect these models together (SONIC and DreamControl, even with an agent), it does not work. For example, we had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
+<p>However, there was further work that we needed to do. If you just connect these models together (SONIC and DreamControl, even with an agent), it doesn’t work. For example, we had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
 <figure class="wide tally" id="tally">
 <div><h4>Just connecting the models</h4><svg role="img" aria-label="0 of 70 presses worked" data-n="0"></svg><p><b>0 / 70</b> The robot stopped about 60 cm short.</p></div>
 <div><h4>With what we added</h4><svg role="img" aria-label="48 of 70 presses worked" data-n="48"></svg><p><b>48 / 70</b> Re-grounding, inverse kinematics and hand feedback.</p></div>
@@ -104,7 +104,7 @@
 <figcaption>Drawn to scale. Each circle’s radius is how far the hand is from the target. Columns 2 and 3 are from our motion benchmark, 4 and 5 are medians of 70 simulated presses.</figcaption></figure>
 
 <h3 id="ambition">How is this different from what people have done?</h3>
-<p>Other groups have done pieces of this, but each of them had something that made the problem easier, and we wanted to see how far we could get without it.</p>
+<p>Other researchers/groups have done pieces of this, but each of them had something that made the problem easier, and we wanted to see how far we could get without it.</p>
 <table class="why amb"><thead><tr><th>Already done</th><th>What made it possible</th><th>What we tried</th></tr></thead><tbody>
 <tr><td>Put a language model in charge of a full-size humanoid <a class="cite" href="#r8">[8]</a></td><td>a walking policy they trained, and a hand policy for each skill, learned from human demonstrations</td><td>no training, the agent picks from skills we wrote</td></tr>
 <tr><td>Have an agent plan pick and place on this same humanoid <a class="cite" href="#r9">[9]</a></td><td>a whole-body controller they trained for it</td><td>pretrained models as they are, made accurate with geometry</td></tr>
@@ -135,7 +135,7 @@
 </tbody></table>
 </div></div>
 <h3 id="system">Our design</h3>
-<p>For sensing, we have the head camera and the joint encoders, which together tell us where the button is in the robot’s own frame. For planning, the agent picks a skill, DreamControl makes a motion for it, and our IK bends that motion onto the button. For actuation, SONIC drives the 29 motors. While the arm is reaching, the camera checks the fingertip and we correct the rest of the motion. The <a href="#fit">system diagram</a> in the introduction shows how these connect.</p>
+<p>For sensing, we have the head camera and the joint encoders, which together tell us where the button is in the robot’s own frame. For planning, the agent breaks up the task into motions, DreamControl generates the motions, and our IK bends that motion onto the button. For actuation, SONIC drives the 29 motors. While the arm is reaching, the camera checks the fingertip and we correct the rest of the motion. The <a href="#fit">system diagram</a> in the introduction shows how these connect.</p>
 <h3 id="design">What we chose, and why</h3>
 <p>The learned models are good at natural motion and balance, so we let them do that. Anything that has to be precise, we wrote ourselves with geometry, because then we can actually check it.</p>
 <table class="why"><thead><tr><th>We chose</th><th>over</th><th>because</th></tr></thead><tbody>

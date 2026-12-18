@@ -52,6 +52,14 @@
 </tbody></table>
 <p>A <b>skill</b> is one thing we wrote that the robot knows how to do. A <b>perception skill</b> finds something in the camera image, like the circle detection that finds the button. A <b>motion skill</b> comes in two kinds: a <b>DreamControl trajectory</b> (either generated new, or the closest of DreamControl’s released ones, like the elevator press <code>press_button_stand</code>), or a <b>walk</b> (<code>walk_to</code>, which uses SONIC’s walking planner). Claude only sees each skill’s name and a one-line description. Our code does the rest: fitting the trajectory onto the target with IK and having SONIC follow it.</p>
 <p>It never gives us a coordinate, a joint angle or a motor command. Those all come from the geometry and control below. So Claude can pick the wrong skill, but it cannot send the hand to a point it made up.</p>
+<h4 id="given">Every command: what goes in and what comes out</h4>
+<p>The agent gets a short description of the scene in text, and it can only answer by filling in a plan that our code can read.</p>
+<figure class="wide" id="llm">
+<div class="steps plain"></div>
+<div class="io"><div class="give"></div><div class="out" aria-live="polite"></div></div>
+</figure>
+<p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try.</p>
+<p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m), as well as some context to ask us whether to move left or right.</p>
 <h4>The first time: finding the button</h4>
 <p>We built each perception step as its own skill, and then we let Claude figure out how to combine them. If the pipeline it came up with wasn’t good enough, we added more skills for it to use (like the circle detection for the button). Once it worked, we froze that perception pipeline, so from then on, finding the button is the same geometry every time, with no language model in it.</p>
 <figure class="wide" id="agentfig">
@@ -68,16 +76,6 @@
 </div><div class="fg">
 <figure class="two" id="which"><div class="vid"><img src="assets/img/two_buttons.jpg" alt="The elevator panel with two round buttons, one above the other." loading="lazy"><span class="corner">what we see: two buttons</span></div><div class="vid"><img src="assets/img/one_button.jpg" alt="The robot's head camera image: only the lower button is visible, at the top edge." loading="lazy"><span class="corner">what the robot sees: one</span></div></figure>
 </div></section>
-
-<h4 id="given">Every command: what goes in and what comes out</h4>
-<p>The agent gets a short description of the scene in text, and it can only answer by filling in a plan that our code can read.</p>
-<figure class="wide" id="llm">
-<div class="steps plain"></div>
-<div class="io"><div class="give"></div><div class="out" aria-live="polite"></div></div>
-</figure>
-<p>Our code checks the plan before anything moves: the skill has to exist, the object has to be in the scene, and the steps have to make sense in that order. If the answer is not in the right format, Claude gets the error back and one more try.</p>
-<p>For the elevator task, we also gave the robot a constant for how many meters forward and how many meters to the side the elevator is (1.2 m and 1.5 m), as well as some context to ask us whether to move left or right.</p>
-
 <h3 id="fit">What we built, and how it fits together</h3>
 <p>However, we ended up finding that if you just connect these models together, it does not work. We had the robot walk up to a button and press it 70 times in simulation, first with only the models and then with the parts we wrote.</p>
 <figure class="wide tally" id="tally">

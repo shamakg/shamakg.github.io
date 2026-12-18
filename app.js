@@ -10,6 +10,103 @@
    ============================================================ */
 const PROJECTS = [
   {
+    id: 'agentic-humanoids',
+    title: 'Agentic Humanoids',
+    subtitle: 'An LLM Agent That Drives a Real Humanoid With No Task Training',
+    desc: 'Type “press the elevator button” and a Unitree G1 finds the button, walks up, and presses it. An LLM agent chains pretrained models with our own perception and IK, and nothing is retrained.',
+    longDesc: '',
+    tech: [],
+    github: null,
+    demo: null,
+    externalURL: 'https://shamakg.github.io/agentic-humanoids/',
+    cardVideo: 'projects/agentic-humanoids/press-card.mp4',
+    sections: [],
+    images: [],
+    videos: []
+  },
+  {
+    id: 'auv',
+    title: 'Autonomous Underwater Vehicle',
+    subtitle: "It's Not That Deep",
+    desc: 'Built at MIT Lincoln Laboratory. A competition AUV with YOLOv8 real-time detection, ROS control, and autonomous path planning strategies including orbiting, flanking, and pure pursuit.',
+    longDesc: `I had the pleasure of completing this project at MIT Lincoln Laboratory. The goal was to build an AUV that could locate, track, and pursue other vehicles in the water. This was one of my first experiences with the ROS middleware, and it was a great opportunity to incorporate very familiar concepts such as vision pipelines and motion planning (PIDs) to an unfamiliar environment: underwater!
+
+Much love to our robot: It's Not That Deep.`,
+    tech: ['Python', 'ROS', 'YOLOv8', 'OpenCV', 'MavLink', 'Gazebo', 'Raspberry Pi', 'PID Control'],
+    github: 'https://github.com/shamakg/AUV-Group-Github',
+    demo: null,
+    highlights: [
+      { label: 'Venue', value: 'MIT Lincoln Lab' },
+      { label: 'Detection', value: '90% Accuracy' },
+      { label: 'Inference', value: '5 FPS on RPi' },
+      { label: 'Heading', value: '±2° Accuracy' },
+    ],
+    sections: [
+      {
+        title: 'Controls',
+        body: `We designed a hierarchical control system in ROS from scratch. Implemented a heading controller with ±2° accuracy using compass feedback and a depth controller with feedback from pressure sensors.
+
+Utilized MavLink as the communication protocol between the ground station and the AUV. Created a custom simulator using QGroundControl for path planning. All motion was first simulated in Gazebo before live testing in the water.`,
+        images: ['projects/auv/auv-05.png', 'projects/auv/auv-04.png'],
+        sideImage: 'projects/auv/auv-07.png',
+        sideImageRound: false
+      },
+      {
+        title: 'Path Planning',
+        body: `To gain a competitive edge against other AUVs, we developed autonomous path planning strategies, experimenting with several state-of-the-art planning mechanisms.
+
+Built algorithms for waypoint navigation, obstacle-aware maneuvering, and multi-step movement strategies such as orbiting, flanking, and coordinated approach paths. Our final path planning strategy was a simplified State Space of orbiting, flanking, and pure pursuit.`,
+        images: ['projects/auv/auv-03.png', 'projects/auv/auv-06.png'],
+        sideImage: 'projects/auv/auv-08.png',
+        sideImageRound: true
+      },
+      {
+        title: 'Vision',
+        body: `We also trained a YOLOv8 deep learning model to detect and track other AUVs in real time. This required collecting diverse training data, iterating on model architecture, and optimizing for edge deployment on the vehicle's compute hardware.
+
+We achieved 90% detection accuracy on test dataset, and real-time, albeit slow, inference on RPi CPU (5 FPS).
+
+Results showed robust tracking across varying lighting and water clarity.`,
+        images: ['projects/auv/auv-09.png', 'projects/auv/auv-10.png']
+      },
+    ],
+    aboutImage: 'projects/auv/auv-12.png',
+    featuredImage: 'projects/auv/auv-11.png',
+    resultImages: [],
+    images: ['projects/auv/auv-thumbnail.jpg'],
+    videos: []
+  },
+  {
+    id: 'routing-hose',
+    title: 'R-HDLO',
+    subtitle: 'Routing Hoses and Tubing Using Learned Predictive Dynamics',
+    desc: 'Robots routing hoses with a graph dynamics model trained across four physics simulators and adapted to new hoses through interaction. 81.3% routing success in sim, and replanning over 280× faster than direct simulation.',
+    longDesc: '',
+    tech: [],
+    github: null,
+    demo: null,
+    externalURL: 'https://routing-hose.github.io/',
+    cardVideo: 'projects/routing-hose/hoses-card.mp4',
+    sections: [],
+    images: [],
+    videos: []
+  },
+  {
+    id: 'trace-cables',
+    title: 'TRACE',
+    subtitle: 'Interactive Bi-Directional Cable Tracing Amid Clutter',
+    desc: 'TRACE combines bi-directional cable tracing with interactive perception primitives (Divergence Push and Cluster Dilation) to trace monochrome cables amid clutter.',
+    longDesc: '',
+    tech: [],
+    github: null,
+    demo: null,
+    externalURL: 'https://trace-paper.github.io/',
+    cardVideo: 'projects/trace-cables/trace_loop.mp4',
+    sections: [],
+    images: [],
+    videos: []
+  },
+  {
     id: 'tape-handover',
     title: 'Bimanual Tape Handover',
     subtitle: 'From an LLM-Authored Skill Graph to a Visuomotor Policy',
@@ -87,73 +184,6 @@ In the comparison video, the left side is the graph and the right side is the po
     featuredImage: 'projects/tape-handover/filmstrip.png',
     featuredCaption: 'Pick, present, hand over, place',
     resultImages: [],
-    images: [],
-    videos: []
-  },
-  {
-    id: 'auv',
-    title: 'Autonomous Underwater Vehicle',
-    subtitle: "It's Not That Deep",
-    desc: 'Built at MIT Lincoln Laboratory. A competition AUV with YOLOv8 real-time detection, ROS control, and autonomous path planning strategies including orbiting, flanking, and pure pursuit.',
-    longDesc: `I had the pleasure of completing this project at MIT Lincoln Laboratory. The goal was to build an AUV that could locate, track, and pursue other vehicles in the water. This was one of my first experiences with the ROS middleware, and it was a great opportunity to incorporate very familiar concepts such as vision pipelines and motion planning (PIDs) to an unfamiliar environment: underwater!
-
-Much love to our robot: It's Not That Deep.`,
-    tech: ['Python', 'ROS', 'YOLOv8', 'OpenCV', 'MavLink', 'Gazebo', 'Raspberry Pi', 'PID Control'],
-    github: 'https://github.com/shamakg/AUV-Group-Github',
-    demo: null,
-    highlights: [
-      { label: 'Venue', value: 'MIT Lincoln Lab' },
-      { label: 'Detection', value: '90% Accuracy' },
-      { label: 'Inference', value: '5 FPS on RPi' },
-      { label: 'Heading', value: '±2° Accuracy' },
-    ],
-    sections: [
-      {
-        title: 'Controls',
-        body: `We designed a hierarchical control system in ROS from scratch. Implemented a heading controller with ±2° accuracy using compass feedback and a depth controller with feedback from pressure sensors.
-
-Utilized MavLink as the communication protocol between the ground station and the AUV. Created a custom simulator using QGroundControl for path planning. All motion was first simulated in Gazebo before live testing in the water.`,
-        images: ['projects/auv/auv-05.png', 'projects/auv/auv-04.png'],
-        sideImage: 'projects/auv/auv-07.png',
-        sideImageRound: false
-      },
-      {
-        title: 'Path Planning',
-        body: `To gain a competitive edge against other AUVs, we developed autonomous path planning strategies, experimenting with several state-of-the-art planning mechanisms.
-
-Built algorithms for waypoint navigation, obstacle-aware maneuvering, and multi-step movement strategies such as orbiting, flanking, and coordinated approach paths. Our final path planning strategy was a simplified State Space of orbiting, flanking, and pure pursuit.`,
-        images: ['projects/auv/auv-03.png', 'projects/auv/auv-06.png'],
-        sideImage: 'projects/auv/auv-08.png',
-        sideImageRound: true
-      },
-      {
-        title: 'Vision',
-        body: `We also trained a YOLOv8 deep learning model to detect and track other AUVs in real time. This required collecting diverse training data, iterating on model architecture, and optimizing for edge deployment on the vehicle's compute hardware.
-
-We achieved 90% detection accuracy on test dataset, and real-time, albeit slow, inference on RPi CPU (5 FPS).
-
-Results showed robust tracking across varying lighting and water clarity.`,
-        images: ['projects/auv/auv-09.png', 'projects/auv/auv-10.png']
-      },
-    ],
-    aboutImage: 'projects/auv/auv-12.png',
-    featuredImage: 'projects/auv/auv-11.png',
-    resultImages: [],
-    images: ['projects/auv/auv-thumbnail.jpg'],
-    videos: []
-  },
-  {
-    id: 'trace-cables',
-    title: 'TRACE',
-    subtitle: 'Interactive Bi-Directional Cable Tracing Amid Clutter',
-    desc: 'TRACE combines bi-directional cable tracing with interactive perception primitives (Divergence Push and Cluster Dilation) to trace monochrome cables amid clutter.',
-    longDesc: '',
-    tech: [],
-    github: null,
-    demo: null,
-    externalURL: 'https://trace-paper.github.io/',
-    cardVideo: 'projects/trace-cables/trace_loop.mp4',
-    sections: [],
     images: [],
     videos: []
   },
@@ -694,6 +724,10 @@ function renderProjects() {
         <div class="card-links">${linksHTML}</div>
       </div>`;
   }).join('');
+
+  /* Desktop keeps every card on screen in two rows: 4 columns, more once
+     there are over 8 projects. */
+  grid.style.setProperty('--cols', Math.max(4, Math.ceil(PROJECTS.length / 2)));
 
   equalizeCardHeights();
   initCardVideoPlayback(grid);

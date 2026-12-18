@@ -330,3 +330,5 @@ figure.two > figcaption { grid-column: 1 / -1; }
 details.fold { margin: 14px 0 0; } details.fold summary { display: inline-block; cursor: pointer; list-style: none; color: var(--blue); font-size: 16.5px; font-weight: 600; } details.fold summary::-webkit-details-marker { display: none; } details.fold summary::before { content: "+"; display: inline-block; width: 17px; } details.fold[open] summary::before { content: "\2212"; } details.fold summary:hover { text-decoration: underline; } details.fold > p { margin-top: 10px; }
 @media (min-width: 761px) { .split { margin: 30px 0; } .split:has(> .tx > h3) { margin-top: 48px; } h3, main > h3 { margin-top: 42px; } main > h4 { margin-top: 30px; } }
 .cols h3, .split h3, h2 + h3 { margin-top: 0 !important; } .tx details.fold + p { margin-top: 14px; }
+/* system diagram: click a stage to freeze the film there */
+.sysw .node, #sys .node { cursor: pointer; } .film .node:hover { opacity: .9; } .sysw .node:focus { outline: none; } .sysw .node:focus-visible rect { stroke: var(--blue); stroke-width: 6; }

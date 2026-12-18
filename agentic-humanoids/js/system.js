@@ -30,25 +30,47 @@ export function system(s, cap, still, seen, after) {
     + `<circle class="ping" r="0" cx="${X[2] + 100}" cy="${low}"/><g class="pk"><circle r="7"/><text y="-13" text-anchor="middle"></text></g>`;
   const $ = q => s.querySelector(q), pk = $('.pk'), lab = pk.querySelector('text'), ping = $('.ping');
   const node = k => $(`[data-n=${k}]`), wire = k => $(`[data-e=${k}]`);
-  if (still) { pk.remove(); cap.textContent = 'One pass through the pipeline, then around the camera loop.'; return; }
+  // Click (or Enter on) a stage to freeze the film there; click it again to play on.
+  s.querySelectorAll('.node').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${g.dataset.n}: freeze here`); });
+  const pick = f => { s.addEventListener('click', e => { const g = e.target.closest('.node'); if (g) f(g.dataset.n); }); s.addEventListener('keydown', e => { const g = e.target.closest('.node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); f(g.dataset.n); } }); };
+  if (still) {
+    pk.remove(); cap.textContent = 'One pass through the pipeline, then around the camera loop.';
+    pick(k => { const f = FILM.find(x => x[0] === k); s.querySelectorAll('.now').forEach(x => x.classList.remove('now')); node(k).classList.add('now', 'lit'); cap.textContent = f[2]; });
+    return;
+  }
   s.classList.add('film');
   const DWELL = 1150, MOVE = 700, T = FILM.map(f => f[1] ? DWELL + MOVE : 2600), total = T.reduce((a, b) => a + b, 0);
   const io = v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2;
-  let vis = false, last = 0, t = 0, cur = -1;
+  // stages the film never stops at still get a caption when frozen
+  const EXTRA = { ground: 'SONIC does not hold the root where the motion says, so we re-plan the reach from the pelvis pose the robot actually measured (g⁻¹p).' };
+  const HINT = ' (paused: click it again to play)';
+  let vis = false, last = 0, t = 0, cur = -1, paused = false, fk = null;
   const run = now => {
-    if (!vis) return;
-    t = (t + Math.min(60, now - last)) % total; last = now;
+    if (!vis || paused) return;
+    t = (t + Math.min(60, now - last)) % total; last = now; draw();
+    requestAnimationFrame(run);
+  };
+  const draw = () => {
     let i = 0, u = t; while (u > T[i]) u -= T[i++];
     const [n, e, words] = FILM[i];
     if (i !== cur) {
       if (i === 0) s.querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
-      cur = i; s.querySelectorAll('.now').forEach(x => x.classList.remove('now')); node(n).classList.add('now', 'lit'); cap.textContent = words;
+      cur = i; s.querySelectorAll('.now').forEach(x => x.classList.remove('now')); node(n).classList.add('now', 'lit'); cap.textContent = words + (paused ? HINT : '');
     }
     const m = (u - DWELL) / MOVE;
     pk.style.opacity = e && m > 0 ? 1 : 0;
     if (e && m > 0) { const w = wire(e), p = w.getPointAtLength(w.getTotalLength() * io(m)); w.classList.add('lit'); pk.setAttribute('transform', `translate(${p.x} ${p.y})`); lab.textContent = name(e); }
     const r = e ? 0 : Math.min(1, u / 900); ping.setAttribute('r', 30 + 70 * r); ping.style.opacity = e ? 0 : 1 - r;
-    requestAnimationFrame(run);
   };
+  pick(k => {
+    if (paused && fk === k) { paused = false; fk = null; cur = -1; s.classList.remove('frozen'); cap.textContent = cap.textContent.replace(HINT, ''); last = performance.now(); if (vis) requestAnimationFrame(run); return; }
+    paused = true; fk = k; cur = -1; s.classList.add('frozen');
+    const i = FILM.findIndex(f => f[0] === k);
+    s.querySelectorAll('.lit, .now').forEach(x => x.classList.remove('lit', 'now'));
+    if (i < 0) { node(k).classList.add('now', 'lit'); pk.style.opacity = 0; ping.style.opacity = 0; cap.textContent = (EXTRA[k] || '') + HINT; return; }
+    FILM.slice(0, i).forEach(([n, e]) => { node(n).classList.add('lit'); if (e) wire(e).classList.add('lit'); });
+    t = T.slice(0, i).reduce((a, b) => a + b, 0) + (FILM[i][1] ? DWELL * .5 : 450);
+    draw();
+  });
   seen(s, v => { vis = v; if (v) { last = performance.now(); requestAnimationFrame(run); } });
 }

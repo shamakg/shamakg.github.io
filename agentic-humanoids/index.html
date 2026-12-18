@@ -260,8 +260,7 @@
 
 <section class="split "><div class="tx">
 <h4 id="weight">How heavy is the hand, really?</h4>
-<p>So far we only assumed the hand is heavier than the model thinks. To check this on the real robot, we used its motor torques. If the arm moves slowly, the extra torque in each joint comes (mostly) from the weight of the hand:</p><div class="eq" data-tex="\tau_{real} - \tau_{model} = J^\top m\,g"></div><p>Everything here is known except <span data-m="m"></span>, so we solved for it with least squares. We got 1.16 kg for the wrist and hand together, while the standard robot model has 0.25 kg. We had been burned before by <a href="#lean">a fix that only worked in simulation</a>, so this time we used only the first half of the run to find the weight, and tested it on the second half. The average torque error across the arm went from 1.14 to 0.47 Nm.</p>
-<p>To be completely transparent: this is one run, and the robot is standing still for most of the second half. The manufacturer’s CAD model says 0.96 kg, so we are a bit above it, maybe because of cables or friction in the joints.</p>
+<p>So far we only assumed the hand is heavier than the model thinks. To check this on the real robot, we used its motor torques. If the arm moves slowly, the extra torque in each joint comes (mostly) from the weight of the hand:</p><div class="eq" data-tex="\tau_{real} - \tau_{model} = J^\top m\,g"></div><p>Everything here is known except <span data-m="m"></span>, so we solved for it with least squares. We got 1.16 kg for the wrist and hand together, while the standard robot model has 0.25 kg. The average torque error across the arm went from 1.14 to 0.47 Nm.</p>
 </div><div class="fg">
 <figure class="manim"><video style="aspect-ratio: 1020/560; object-fit: contain" data-auto preload="none" src="assets/video/twin.mp4" poster="assets/video/twin.jpg" muted loop playsinline aria-label="The robot model replays a recorded reach. Next to it, the measured elbow torque is compared with the model before and after adding the weight we found."></video><figcaption>Joint angles and torques recorded on the real robot, replayed on our model at 2× speed. The drawing shows the default hand, not our Inspire hand.</figcaption></figure>
 </div></section>
@@ -312,7 +311,6 @@
 
 <h2 id="next" data-miss="27" data-what="with our servo"><span class="no">5</span>Conclusion</h2>
 <h3 id="met">Did it meet our criteria?</h3>
-<p>Mostly, but the last centimeter is still the hard part.</p>
 <table class="prop c3t"><thead><tr><th>It had to</th><th>What happened</th><th></th></tr></thead><tbody>
 <tr><td>Land on the button</td><td>7 out of 10 presses worked on the real elevator. In simulation the median miss is 2.7 cm, which is still more than the 1.5 cm we wanted.</td><td class="ok">Met 7 of 10 times</td></tr>
 <tr><td>Find it without markers</td><td>It only uses the head camera. 19 measurements of the same button agree to 9 mm.</td><td class="ok">Met</td></tr>
@@ -342,7 +340,7 @@
 <section class="hw"><div><h4>The base moves</h4><p>Keeping your balance while placing a hand precisely is still an open research problem, and the stock G1 controller shakes the hand at about 5 m/s² just stepping in place <a class="cite" href="#r4">[4]</a>.</p></div>
 <div class="vid"><video data-auto preload="none" src="assets/video/sonic_ghost.mp4" poster="assets/video/sonic_ghost.jpg" muted loop playsinline></video><p class="foot">Blue: commanded. Grey: what SONIC does (simulation).</p></div></section>
 
-<section class="hw" id="lean"><div><h4>A fix that only worked in simulation</h4><p>The hand kept landing short, and at one point we thought we had figured out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and used the camera instead. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
+<section class="hw" id="lean"><div><h4>A fix that only worked in simulation</h4><p>The hand kept landing short, and at one point we thought we had figured out why. The ankle encoders seemed to be up to 4° off, and when we added that offset in simulation, we got the same miss. So we corrected it on the robot. It leaned 4 cm further forward, the ankle torque doubled, and the motors reached 85 to 89 °C in 70 seconds.</p><p>We turned it off and used the camera instead, with visual servoing. Another group reports the same joint as a gap between simulation and reality <a class="cite" href="#r5">[5]</a>.</p></div>
 <div><svg class="chart" viewBox="0 0 360 300" role="img" aria-label="Ankle torque against lean"></svg><div class="ctl"><label for="leanr">lean</label><input id="leanr" type="range" min="0" max="13" step="0.1" value="6.5"></div></div></section>
 
 <section class="hw"><div><h4>The button leaves the image</h4><p>The field of view of the robot (with a fixed head camera) is VERY limited. When the robot is close enough to press, the button is at the very top of the image, or outside it. Elevator panels were already known to be hard in 2010, because they are flat, the buttons are small and the light changes <a class="cite" href="#r6">[6]</a>.</p></div>

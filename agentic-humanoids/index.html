@@ -232,6 +232,7 @@
 <section class="split "><div class="tx">
 <h4>Where to stand</h4>
 <p>The arm can only reach the button from some standing spots. This mattered a lot: in six of our initial elevator runs, the planner refused to move because the button was out of reach. So we put a grid on the wall and solved the IK at every square. The color is the manipulability from class, <span data-m="w = \sqrt{\det(JJ^\top)}"></span>, which is zero at a singularity.</p>
+<p>We also use this check at run time: if the button is out of reach, Claude adds a <code>walk_to</code> step, and our code walks until the button is 0.30 m ahead and 0.15 m to the right.</p>
 </div><div class="fg">
 <figure class="wide" id="wall"><div class="three"><span class="hint">point at the wall</span></div><p class="key"></p><p class="what" aria-live="off"></p>
 <figcaption>Only the right arm moves, with its real joint limits, and the finger has to roughly face the wall. We try 41 starting guesses per square and keep the best, so a gray square means we did not find a solution.</figcaption></figure>
@@ -239,7 +240,7 @@
 
 <section class="split "><div class="tx">
 <h3 id="control" data-miss="75" data-what="simulation, open loop">Moving the real arm</h3>
-<p>So on paper, our plan now lands on the button. But when we ran it on the actual robot, it still missed. That is because SONIC, the controller that keeps the G1 balanced, follows joint angles and never checks where the hand ends up.</p>
+<p>So on paper, our plan now lands on the button. But when we ran it on the actual robot, it still missed. That is because SONIC, the controller that keeps the G1 balanced, isn’t perfect and follows joint angles loosely, never checking where the hand ends up.</p>
 </div><div class="fg">
 <figure class="wide" id="run"><div class="three"><span class="hint">drag to turn</span></div>
 <svg class="err chart" viewBox="0 0 800 150" role="img" aria-label="Fingertip error over time"></svg><div class="ctl"><button class="btn play">Pause</button><span class="foot">Drag along the chart to scrub.</span></div>

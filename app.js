@@ -694,16 +694,17 @@ function renderProjects() {
 
   grid.innerHTML = PROJECTS.map((p, i) => {
     const detailURL = p.externalURL || `project.html?project=${p.id}`;
-    const externalAttrs = p.externalURL ? ` target="_blank" rel="noopener"` : '';
+    /* data-gc names an outbound link for click analytics (see trackOutboundClicks) */
+    const externalAttrs = p.externalURL ? ` target="_blank" rel="noopener" data-gc="${p.id}"` : '';
     const thumb     = p.thumbnail || (p.images && p.images[0]);
     const linksHTML = p.comingSoon
       ? `<span class="card-link card-link--soon">Coming Soon</span>`
       : p.externalURL
-      ? `<a href="${detailURL}" class="card-link card-link--primary" target="_blank" rel="noopener">View Project ↗</a>`
+      ? `<a href="${detailURL}" class="card-link card-link--primary"${externalAttrs}>View Project ↗</a>`
       : [
           `<a href="${detailURL}" class="card-link card-link--primary">View Project →</a>`,
-          p.github ? `<a href="${p.github}" class="card-link" target="_blank" rel="noopener">GitHub ↗</a>` : '',
-          p.demo   ? `<a href="${p.demo}"   class="card-link" target="_blank" rel="noopener">Live ↗</a>`   : '',
+          p.github ? `<a href="${p.github}" class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-github">GitHub ↗</a>` : '',
+          p.demo   ? `<a href="${p.demo}"   class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-live">Live ↗</a>`   : '',
         ].join('');
 
     const rateAttr = p.cardVideoRate ? ` oncanplay="this.playbackRate=${p.cardVideoRate}"` : '';
@@ -731,6 +732,26 @@ function renderProjects() {
 
   equalizeCardHeights();
   initCardVideoPlayback(grid);
+  trackOutboundClicks(grid);
+}
+
+/* Count clicks on links that leave this site (external project pages,
+   GitHub, live demos) as GoatCounter events, e.g. "click: trace-cables".
+   Those pages don't run our counter, so without this the visit is invisible.
+   One delegated listener covers every card; middle-clicks count too. Does
+   nothing if the GoatCounter script hasn't loaded (e.g. an ad blocker). */
+function trackOutboundClicks(grid) {
+  if (grid.dataset.gcBound) return;
+  grid.dataset.gcBound = '1';
+  const send = (e) => {
+    if (e.type === 'auxclick' && e.button !== 1) return;
+    const a = e.target.closest('a[data-gc]');
+    const gc = window.goatcounter;
+    if (!a || !gc || typeof gc.count !== 'function') return;
+    gc.count({ path: 'click: ' + a.dataset.gc, title: a.href, event: true });
+  };
+  grid.addEventListener('click', send);
+  grid.addEventListener('auxclick', send);
 }
 
 /* Desktop only: give every project card the same size without truncating

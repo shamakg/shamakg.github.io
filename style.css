@@ -260,22 +260,22 @@ body {
   position: relative;
   background: var(--card-bg);
   border: 1.5px solid var(--card-border);
-  padding: 1.5rem 1.5rem 1.2rem;
+  --pad-x: 1.5rem;
+  padding: 3px var(--pad-x) 1.2rem;   /* 3px = the gradient bar above the image */
   margin-top: 1rem;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   transform-origin: center top;
   border-radius: 2px;
 }
 
-/* ---- Card thumbnail (placeholder image) ---- */
+/* ---- Card thumbnail: edge to edge across the top of the card ---- */
 .card-thumb {
   display: block;
-  width: 100%;
-  aspect-ratio: 25 / 14;
+  width: calc(100% + 2 * var(--pad-x));
+  margin: 0 calc(-1 * var(--pad-x)) 1rem;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 3px;
-  border: 1px solid var(--card-border);
-  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--card-border);
   background: #e8e2cf;
   position: relative;
 }
@@ -290,6 +290,10 @@ body {
   display: block;
   transition: transform 0.35s ease;
 }
+
+/* Diagrams (thumbFit: 'contain' in PROJECTS) are shown whole, never cropped */
+.card-thumb--contain { background: #fff; }
+.card-thumb--contain img { object-fit: contain; }
 
 .project-card:hover .card-thumb img,
 .project-card:hover .card-thumb video { transform: scale(1.05); }
@@ -369,6 +373,7 @@ body {
 
 .card-links {
   display: flex;
+  flex-wrap: wrap;   /* very narrow cards stack whole buttons, never split a label */
   gap: 0.6rem;
 }
 
@@ -378,6 +383,7 @@ body {
   font-weight: 600;
   color: var(--text-dark);
   text-decoration: none;
+  white-space: nowrap;   /* keep the arrow on the same line as its label */
   padding: 0.4rem 0.85rem;
   border: 1.5px solid var(--card-border);
   border-radius: 2px;
@@ -451,12 +457,13 @@ body {
     flex: 0 0 calc((100% - (var(--cols, 4) - 1) * 1rem) / var(--cols, 4));
     display: flex;
     flex-direction: column;
-    padding: 0.75rem 0.9rem 0.7rem;
+    --pad-x: 0.9rem;
+    padding-bottom: 0.7rem;
   }
-  /* Thumbnail height is set by equalizeCardHeights() in app.js: it gets
-     whatever vertical space is left after the text, so every card fits in
-     one view. The aspect ratio matches the JS one as a fallback. */
-  .card-thumb { aspect-ratio: 600 / 336; width: calc(100% + 0.9rem); margin: 0 -0.45rem 0.5rem; }
+  /* Thumbnail height is set by equalizeCardHeights() in app.js: it grows
+     into whatever vertical space is left after the text, so every card fits
+     in one view. The aspect ratio matches the JS one as a fallback. */
+  .card-thumb { aspect-ratio: 600 / 336; margin-bottom: 0.6rem; }
   .project-title {
     font-size: 0.93rem;
     margin-bottom: 0.25rem;
@@ -466,8 +473,14 @@ body {
     line-height: 1.48;
     margin-bottom: 0.45rem;
   }
-  .card-links { margin-top: auto; }
-  .card-link { padding: 0.28rem 0.7rem; font-size: 0.72rem; }
+  .card-links { margin-top: auto; gap: 0.4rem; }
+  .card-link { padding: 0.28rem 0.45rem; font-size: 0.72rem; }
+  /* When a card is too narrow for two full buttons, drop their arrows so
+     both still fit on one row (stacking would make every card taller). */
+  .card-links { container-type: inline-size; }
+  @container (max-width: 176px) {
+    .card-link:not(:only-child) .link-arrow { display: none; }
+  }
 }
 
 /* ---- Desktop sidebar: scale content up to fill the tall panel ---- */

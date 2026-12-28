@@ -261,6 +261,7 @@ Where $G_n = \\text{sigmoid}(o_n) \\cdot \\exp(-\\sigma_n)$, which acts as our a
     demo: null,
     pdfEmbed: 'projects/jei/article.pdf',
     thumbnail: 'projects/jei/cover.png',
+    thumbFit: 'contain',   // diagram: show it whole instead of cropping
     images: [],
     videos: []
   },
@@ -700,11 +701,11 @@ function renderProjects() {
     const linksHTML = p.comingSoon
       ? `<span class="card-link card-link--soon">Coming Soon</span>`
       : p.externalURL
-      ? `<a href="${detailURL}" class="card-link card-link--primary"${externalAttrs}>View Project ↗</a>`
+      ? `<a href="${detailURL}" class="card-link card-link--primary"${externalAttrs}>View Project <span class="link-arrow">↗</span></a>`
       : [
-          `<a href="${detailURL}" class="card-link card-link--primary">View Project →</a>`,
-          p.github ? `<a href="${p.github}" class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-github">GitHub ↗</a>` : '',
-          p.demo   ? `<a href="${p.demo}"   class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-live">Live ↗</a>`   : '',
+          `<a href="${detailURL}" class="card-link card-link--primary">View Project <span class="link-arrow">→</span></a>`,
+          p.github ? `<a href="${p.github}" class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-github">GitHub <span class="link-arrow">↗</span></a>` : '',
+          p.demo   ? `<a href="${p.demo}"   class="card-link" target="_blank" rel="noopener" data-gc="${p.id}-live">Live <span class="link-arrow">↗</span></a>`   : '',
         ].join('');
 
     const rateAttr = p.cardVideoRate ? ` oncanplay="this.playbackRate=${p.cardVideoRate}"` : '';
@@ -712,9 +713,10 @@ function renderProjects() {
       ? `<video src="${p.cardVideo}" autoplay loop muted playsinline${rateAttr}></video>`
       : `<img src="${thumb}" alt="${p.title} preview" loading="lazy">`;
 
+    const thumbClass = p.thumbFit === 'contain' ? 'card-thumb card-thumb--contain' : 'card-thumb';
     const thumbWrap = p.comingSoon
-      ? `<div class="card-thumb">${thumbMedia}</div>`
-      : `<a href="${detailURL}" class="card-thumb"${externalAttrs}>${thumbMedia}</a>`;
+      ? `<div class="${thumbClass}">${thumbMedia}</div>`
+      : `<a href="${detailURL}" class="${thumbClass}"${externalAttrs}>${thumbMedia}</a>`;
 
     return `
       <div class="project-card">
@@ -755,12 +757,13 @@ function trackOutboundClicks(grid) {
 }
 
 /* Desktop only: give every project card the same size without truncating
-   text. Thumbnails use one fixed aspect ratio (THUMB_RATIO, matching the
-   alloy diagram cover so it is never cropped). If the pane is too short
-   for all cards at full width, the grid is narrowed step by step until
-   every card fits in the full-height projects pane without scrolling. */
+   text. Thumbnails start at THUMB_RATIO; if the pane is too short for all
+   cards at full width, the grid is narrowed step by step until every card
+   fits without scrolling. If there is height to spare instead, thumbnails
+   grow taller, up to THUMB_RATIO_TALL. */
 const EQUAL_CARDS_MQ = window.matchMedia('(min-width: 1101px)');
-const THUMB_RATIO = 600 / 336;   // width / height of projects/jei/cover.png
+const THUMB_RATIO = 600 / 336;   // smallest thumbnail shape (width / height)
+const THUMB_RATIO_TALL = 3 / 2;  // thumbnails may grow to this if there is room
 const GRID_MIN_W = 820;          // never squeeze the grid narrower than this
 function equalizeCardHeights() {
   const grid   = document.getElementById('projects-grid');
@@ -775,12 +778,13 @@ function equalizeCardHeights() {
   const section = document.getElementById('projects');
   const avail = section.clientHeight - 10;   // pane is 100vh on desktop
 
-  /* Lay out at the current grid width; returns total height used. */
-  function layout() {
+  /* Lay out at the current grid width; returns total height used.
+     extra = pixels added to each thumbnail beyond THUMB_RATIO. */
+  function layout(extra = 0) {
     cards.forEach(c => { c.style.height = ''; });
     thumbs.forEach(t => { t.style.aspectRatio = 'auto'; t.style.height = '0px'; });
     const textH = Math.max(...cards.map(c => c.offsetHeight));
-    const thumbH = Math.round(thumbs[0].offsetWidth / THUMB_RATIO);
+    const thumbH = Math.round(thumbs[0].offsetWidth / THUMB_RATIO) + extra;
     thumbs.forEach(t => { t.style.height = thumbH + 'px'; });
     cards.forEach(c => { c.style.height = (textH + thumbH) + 'px'; });
     const last = cards[cards.length - 1].getBoundingClientRect().bottom;
@@ -799,7 +803,13 @@ function equalizeCardHeights() {
     if (over < best.over) best = { w, over };
   }
   grid.style.maxWidth = best.w === fullW ? '' : best.w + 'px';
-  layout();
+
+  /* Share any height left over between the rows as taller thumbnails. */
+  const spare = avail - layout();
+  const rows  = new Set(cards.map(c => c.offsetTop)).size;
+  const w     = thumbs[0].offsetWidth;
+  const grow  = Math.min(Math.floor(spare / rows), Math.round(w / THUMB_RATIO_TALL - w / THUMB_RATIO));
+  if (grow > 0) layout(grow);
 }
 let equalizeTimer;
 window.addEventListener('resize', () => {
